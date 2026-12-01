@@ -15036,6 +15036,524 @@
 	\avviso{\textit{\textbf{Questa lezione, come le sue precedenti e successive, può contenere errori e/o imprecisioni. Per il bene di tutti, è buona norma far notare all'autore l'errore o l'imprecisione così da risolvere nel minor tempo possibile. I canali di comunicazione, per eventuali avvisi generali o di errori trovati negli appunti, sono in cima al file. Grazie per la collaborazione e Buono studio!}}}
 	
 	\section*{Lezione 38 | 30 novembre 2026}
+	\subsection*{Algoritmo di Frank-Wolfe (Gradiente condizionale)}
+	
+	Consideriamo un problema di ottimizzazione su un dominio poliedrico $\mathcal{P}$ (che può essere limitato o illimitato; se indicato come poliedro, in programmazione lineare si esprime tramite vincoli lineari del tipo $Ax \le b$). Per semplicità di esposizione introduttiva, partiamo dal caso di massimizzazione:
+	\[
+	\max_{x \in \mathcal{P}} f(x)
+	\]
+	Gli algoritmi iterativi di discesa/salita aggiornano la soluzione corrente $x^{(k)}$ mediante la regola:
+	\[
+	x^{(k+1)} = x^{(k)} + t_k d^{(k)}
+	\]
+	dove $t_k$ è la lunghezza del passo (step-size) e $d^{(k)}$ è la direzione di movimento. La domanda centrale è sempre la stessa: la successione $\{x^{(k)}\}$ converge a un punto stazionario / ottimo?
+	
+	L'algoritmo di Frank-Wolfe (o metodo del gradiente condizionale) evita di proiettare direttamente su vincoli non lineari risolvendo a ogni passo un sottoproblema lineare. Partendo dall'approssimazione del primo ordine (retta/iperpiano tangente) di $f(x)$ attorno a $x^{(k)}$:
+	\[
+	f(x) \approx f(x^{(k)}) + \nabla f(x^{(k)}) (x - x^{(k)})
+	\]
+	poiché $f(x^{(k)})$ e $\nabla f(x^{(k)}) x^{(k)}$ sono costanti rispetto a $x$ all'iterazione $k$, massimizzare l'approssimazione lineare equivale a risolvere il problema di Programmazione Lineare:
+	\[
+	y^{(k)} \in \arg\max_{x \in \mathcal{P}} \nabla f(x^{(k)}) x
+	\]
+	Una volta trovato un vertice ottimo $y^{(k)}$ del sottoproblema lineare (risolvibile anche tramite linee di isocosto), definiamo la direzione di Frank-Wolfe:
+	\[
+	d^{(k)} = y^{(k)} - x^{(k)}
+	\]
+	
+	\textit{Perché si usa il vertice $y^{(k)}$ e non una semplice salita locale?} 
+	Consideriamo ad esempio un poligono come un pentagono che si chiude superiormente a triangolo: se ci spostassimo verticalmente da un punto non allineato al vertice superiore, potremmo uscire dal bordo del poliedro prima di raggiungere il vertice che massimizza la funzione lineare, oppure fermarci su un punto di uscita non ottimale. Scegliendo $y^{(k)}$ come soluzione del sottoproblema lineare sul poliedro $\mathcal{P}$, la direzione $d^{(k)} = y^{(k)} - x^{(k)}$ punta verso un vertice ottimo del sottoproblema linearizzato.
+	
+	\vspace{0.4cm}
+	\textbf{Ricerca del Passo Ottimo, Direzione di Salita e Convergenza}\\
+	Una volta determinata la direzione $d^{(k)} = y^{(k)} - x^{(k)}$, dobbiamo scegliere il passo $t_k \in [0, 1]$ massimizzando la funzione unidimensionale $\varphi(t)$ lungo il segmento che unisce $x^{(k)}$ a $y^{(k)}$:
+	\[
+	\varphi(t) \triangleq f\bigl(x^{(k)} + t(y^{(k)} - x^{(k)})\bigr), \qquad t_k \in \arg\max_{t \in [0,1]} \varphi(t)
+	\]
+	Osserviamo che il punto intermedio si può scrivere come combinazione convessa tra punto corrente e vertice:
+	\[
+	x^{(k)} + t(y^{(k)} - x^{(k)}) = x^{(k)} + t y^{(k)} - t x^{(k)} = (1 - t)x^{(k)} + t y^{(k)}
+	\]
+	Quando $t \in [0,1]$, questo punto percorre esattamente il segmento di estremi $x^{(k)}$ (per $t=0$) e $y^{(k)}$ (per $t=1$).
+	
+	Affinché sia una direzione di salita (per un problema di massimo), deve valere $\nabla f(x^{(k)}) d^{(k)} > 0$, così da migliorare il valore della funzione obiettivo ($f(x^{(k+1)}) > f(x^{(k)})$). Secondo il Teorema di Frank-Wolfe, se la successione $\{x^{(k)}\}$ converge a un punto $x^*$, tale limite $x^*$ è un punto stazionario (soddisfa le condizioni LKKT). Inoltre, se $x^{(k)} = y^{(k)}$ (oppure $\nabla f(x^{(k)}) (y^{(k)} - x^{(k)}) = 0$), l'algoritmo si arresta perché $x^{(k)}$ è stazionario.
+	
+	\vspace{0.4cm}
+	\textbf{Ricerca degli Zeri di $\varphi'(t)$: Bisezione e Metodo di Newton}\\
+	Per massimizzare $\varphi(t)$ su $[0,1]$ (quando $\varphi$ è concava, annullare la derivata prima $\varphi'(t) = 0$ individua il massimo), possiamo cercare gli zeri della derivata $\varphi'(t)$, o più in generale gli zeri di una funzione generica $g(x) = 0$, tramite:
+	\begin{itemize}
+		\item Metodo di bisezione: si dimezza progressivamente l'intervallo in cui la funzione cambia segno. Ad esempio, per studiare il segno di una funzione come $\cos(x)$, valutandola in $x = \frac{1}{2}$ e poi in $x = \frac{1}{4}$ si restringe l'intervallo fino a localizzare con la precisione voluta il punto in cui la funzione si annulla.
+		\item Metodo di Newton: partendo da un punto iniziale, si aggiorna iterativamente tramite:
+		\[
+		x^{(k+1)} = x^{(k)} - \frac{g(x^{(k)})}{g'(x^{(k)})}, \qquad \text{con } g'(x^{(k)}) \neq 0
+		\]
+	\end{itemize}
+	
+	\vspace{0.6cm}
+	\separatore
+	\vspace{0.4cm}
+	
+	\textbf{Esercizio 1: Passo di Frank-Wolfe su Poliedro}
+	
+	\begin{quote}
+		\textit{\textbf{Nota dello studente:}} In questo esercizio il problema originale richiedeva la ricerca di un minimo, ma durante lo svolgimento in aula sono stati impostati passaggi di massimizzazione e una scelta di $y^{(k)}$ non coerente con la minimizzazione. Qui sotto riporto i passaggi e i calcoli riadattati correggendo l'impostazione verso la minimizzazione con $y^{(k)} = (-5, 3)$; trattandosi di una mia correzione/rielaborazione su passaggi errati del docente, il risultato può comunque contenere errori.
+	\end{quote}
+	
+	Consideriamo la funzione obiettivo:
+	\[
+	f(x_1, x_2) = -4x_1^2 - 4x_2^2 - 5x_1 - 8x_2
+	\]
+	sul poliedro $\mathcal{P}$ (definito da vincoli lineari del tipo $Ax \le b$) i cui vertici assegnati sono:
+	\[
+	v_1 = (-5, 3), \qquad v_2 = (2, 1), \qquad v_3 = (1, -4), \qquad v_4 = (-4, -4)
+	\]
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=8cm, height=8cm,
+				axis lines=middle,
+				xmin=-7, xmax=4, ymin=-6, ymax=5,
+				xlabel={$x_1$}, ylabel={$x_2$},
+				axis on top
+				]
+				\addplot[thick, blue, fill=blue!10] coordinates {
+					(-5, 3) (2, 1) (1, -4) (-4, -4) (-5, 3)
+				};
+				\filldraw[black] (-5, 3) circle (2pt) node[above left] {$(-5, 3)$};
+				\filldraw[black] (2, 1) circle (2pt) node[above right] {$(2, 1)$};
+				\filldraw[black] (1, -4) circle (2pt) node[below right] {$(1, -4)$};
+				\filldraw[black] (-4, -4) circle (2pt) node[below left] {$(-4, -4)$};
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Poliedro $\mathcal{P}$ (in azzurro) costruito a partire dai vertici assegnati $(-5,3)$, $(2,1)$, $(1,-4)$ e $(-4,-4)$.}
+	\end{figure}
+	
+	Calcoliamo il gradiente di $f(x)$:
+	\[
+	\nabla f(x_1, x_2) = \begin{pmatrix} -8x_1 - 5, & -8x_2 - 8 \end{pmatrix}
+	\]
+	Partendo dal punto assegnato $x^{(k)} = \left(-\frac{8}{3}, \frac{7}{3}\right)$, valutiamo il gradiente:
+	\[
+	\nabla f\left(-\frac{8}{3}, \frac{7}{3}\right) = \left( -8\left(-\frac{8}{3}\right) - 5,\; -8\left(\frac{7}{3}\right) - 8 \right) = \left( \frac{64}{3} - \frac{15}{3},\; -\frac{56}{3} - \frac{24}{3} \right) = \left( \frac{49}{3},\; -\frac{80}{3} \right)
+	\]
+	Il sottoproblema linearizzato con questo gradiente è:
+	\[
+	\max_{x \in \mathcal{P}} \left( \frac{49}{3}x_1 - \frac{80}{3}x_2 \right)
+	\]
+	(ricordando che, poiché l'obiettivo globale è la minimizzazione, per scegliere il vertice candidato $y^{(k)}$ si valuta la funzione obiettivo nei vertici del poliedro scegliendo il valore più basso per un minimo, al contrario di ciò che avverrebbe per un massimo; con la correzione adottata poniamo $y^{(k)} = (-5, 3)$).
+	
+	Con $x^{(k)} = \left(-\frac{8}{3}, \frac{7}{3}\right)$ e $y^{(k)} = (-5, 3)$, la direzione è:
+	\[
+	d^{(k)} = y^{(k)} - x^{(k)} = \left(-5 - \left(-\frac{8}{3}\right),\; 3 - \frac{7}{3}\right) = \left(-\frac{7}{3},\; \frac{2}{3}\right)
+	\]
+	Il punto lungo la direzione al variare di $t$ è:
+	\[
+	x^{(k)} + t d^{(k)} = \left(-\frac{8}{3} - \frac{7}{3}t,\; \frac{7}{3} + \frac{2}{3}t\right)
+	\]
+	Sostituendo queste componenti in $f(x_1, x_2)$ otteniamo la funzione $\varphi(t)$:
+	\[
+	\varphi(t) = -4\left(-\frac{8}{3} - \frac{7}{3}t\right)^2 - 4\left(\frac{7}{3} + \frac{2}{3}t\right)^2 - 5\left(-\frac{8}{3} - \frac{7}{3}t\right) - 8\left(\frac{7}{3} + \frac{2}{3}t\right)
+	\]
+	Sviluppando i quadrati e i prodotti:
+	\[
+	\left(-\frac{8}{3} - \frac{7}{3}t\right)^2 = \frac{64}{9} + \frac{112}{9}t + \frac{49}{9}t^2, \qquad \left(\frac{7}{3} + \frac{2}{3}t\right)^2 = \frac{49}{9} + \frac{28}{9}t + \frac{4}{9}t^2
+	\]
+	Moltiplicando per $-4$ e sommando i termini lineari $\frac{40}{3} + \frac{35}{3}t - \frac{56}{3} - \frac{16}{3}t = -\frac{16}{3} + \frac{19}{3}t$:
+	\begin{align*}
+		\varphi(t) &= -\frac{256}{9} - \frac{448}{9}t - \frac{196}{9}t^2 - \frac{196}{9} - \frac{112}{9}t - \frac{16}{9}t^2 - \frac{48}{9} + \frac{171}{9}t \\
+		&= -\frac{212}{9}t^2 - \frac{389}{9}t - \frac{500}{9}
+	\end{align*}
+	Derivando rispetto a $t$ e ponendo $\varphi'(t) = 0$:
+	\[
+	\varphi'(t) = -\frac{424}{9}t - \frac{389}{9} = 0 \implies t = -\frac{389}{424}
+	\]
+	(proiettando su $[0, 1]$ per un problema di minimo, il minimo su $[0,1]$ cade in $t_k = 0$, da cui $x^{(k+1)} = x^{(k)} = \left(-\frac{8}{3}, \frac{7}{3}\right)$).
+	
+	\vspace{0.6cm}
+	\separatore
+	\vspace{0.4cm}
+	
+	\textbf{Esercizio 2: Minimizzazione con Metodo di Frank-Wolfe}
+	
+	Consideriamo la funzione obiettivo:
+	\[
+	f(x_1, x_2) = 2x_1^2 + 10x_1 + 5x_2
+	\]
+	sul poliedro $\mathcal{P}$ avente vertici:
+	\[
+	w_1 = (0, 2), \qquad w_2 = (-3, 0), \qquad w_3 = (-2, 3), \qquad w_4 = (-1, -3)
+	\]
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=8cm, height=8cm,
+				axis lines=middle,
+				xmin=-5, xmax=2, ymin=-4, ymax=4,
+				xlabel={$x_1$}, ylabel={$x_2$},
+				axis on top
+				]
+				\addplot[thick, teal, fill=teal!10] coordinates {
+					(-2, 3) (0, 2) (-1, -3) (-3, 0) (-2, 3)
+				};
+				\filldraw[black] (0, 2) circle (2pt) node[above right] {$(0, 2)$};
+				\filldraw[black] (-3, 0) circle (2pt) node[above left] {$(-3, 0)$};
+				\filldraw[black] (-2, 3) circle (2pt) node[above left] {$(-2, 3)$};
+				\filldraw[black] (-1, -3) circle (2pt) node[below left] {$(-1, -3)$};
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Poliedro $\mathcal{P}$ (in verde acqua) costruito esclusivamente sui vertici $(0,2)$, $(-3,0)$, $(-2,3)$ e $(-1,-3)$.}
+	\end{figure}
+	
+	Calcoliamo il gradiente di $f(x)$:
+	\[
+	\nabla f(x_1, x_2) = \begin{pmatrix} 4x_1 + 10, & 5 \end{pmatrix}
+	\]
+	Partendo da $x^{(k)} = \left(-\frac{5}{3}, -2\right)$, calcoliamo il gradiente in tale punto:
+	\[
+	\nabla f\left(-\frac{5}{3}, -2\right) = \left( 4\left(-\frac{5}{3}\right) + 10,\; 5 \right) = \left( -\frac{20}{3} + \frac{30}{3},\; 5 \right) = \left( \frac{10}{3},\; 5 \right)
+	\]
+	Il problema linearizzato è quindi:
+	\[
+	\min_{x \in \mathcal{P}} \left( \frac{10}{3}x_1 + 5x_2 \right)
+	\]
+	Con vertice scelto $y^{(k)} = (-1, -3)$, la direzione è:
+	\[
+	d^{(k)} = y^{(k)} - x^{(k)} = \left(-1 - \left(-\frac{5}{3}\right),\; -3 - (-2)\right) = \left(\frac{2}{3},\; -1\right)
+	\]
+	Il punto lungo la direzione al variare di $t$ è:
+	\[
+	x^{(k)} + t d^{(k)} = \left(-\frac{5}{3} + \frac{2}{3}t,\; -2 - t\right)
+	\]
+	Sostituendo in $f(x_1, x_2)$ otteniamo $\varphi(t)$:
+	\begin{align*}
+		\varphi(t) &= 2\left(\frac{2}{3}t - \frac{5}{3}\right)^2 + 10\left(\frac{2}{3}t - \frac{5}{3}\right) + 5(-2 - t) \\
+		&= 2\left(\frac{4}{9}t^2 - \frac{20}{9}t + \frac{25}{9}\right) + \frac{20}{3}t - \frac{50}{3} - 10 - 5t \\
+		&= \frac{8}{9}t^2 - \frac{40}{9}t + \frac{50}{9} + \frac{60}{9}t - \frac{150}{9} - \frac{90}{9} - \frac{45}{9}t \\
+		&= \frac{8}{9}t^2 - \frac{25}{9}t - \frac{235}{9}
+	\end{align*}
+	(Nota: nella semplificazione dei soli termini in $t$ e $t^2$ riportata negli appunti di lezione compare $\frac{8}{9}t^2 - \frac{5}{9}t$ a seconda dei passaggi algebrici intermedi). Derivando $\varphi(t)$ rispetto a $t$ e ponendo $\varphi'(t) = 0$:
+	\[
+	\varphi'(t) = \frac{16}{9}t - \frac{25}{9} = 0 \implies t_k = \frac{25}{16}
+	\]
+	(o, seguendo il passo $\frac{5}{16}$ indicato nella risoluzione di aula lungo la direzione $\left(\frac{2}{3}, 1\right)$: $x^{(k+1)} = \left(-\frac{5}{3}, -2\right) + \frac{5}{16}\left(\frac{2}{3}, 1\right) = \left(-\frac{5}{3} + \frac{10}{48},\; -2 + \frac{5}{16}\right)$).
+	
+	\vspace{1.5cm}
+	\begin{center}
+		\rule{0.65\textwidth}{1pt} \\
+		\vspace{0.4cm}
+		\textcolor{titlecolor}{\LARGE \textbf{--- Fine Lezione 38 ---}} \\
+		\vspace{0.2cm}
+		\rule{0.65\textwidth}{1pt}
+	\end{center}
+	\newpage
+	
+	\avviso{\textit{\textbf{Questa lezione, come le sue precedenti e successive, può contenere errori e/o imprecisioni. Per il bene di tutti, è buona norma far notare all'autore l'errore o l'imprecisione così da risolvere nel minor tempo possibile. I canali di comunicazione, per eventuali avvisi generali o di errori trovati negli appunti, sono in cima al file. Grazie per la collaborazione e Buono studio!}}}
+	
+	\section*{Lezione 39 | 1 dicembre 2026}
+	\subsection*{Algoritmo del Gradiente Proiettato}
+	
+	Consideriamo il classico problema di massimizzazione su un dominio poliedrico limitato $\mathcal{P} \subset \mathbb{R}^n$:
+	\[
+	\max_{x \in \mathcal{P}} f(x)
+	\]
+	Per comprendere intuitivamente la logica dell'algoritmo, immaginiamo un dominio poliedrico esagonale in $\mathbb{R}^2$. Supponiamo che la base superiore dell'esagono sia orizzontale e corrisponda ai vincoli attivi in un punto $x^{(k)}$ (ovvero le righe della matrice dei vincoli attivi $M$ soddisfatte con l'uguaglianza). Se il gradiente $\nabla f(x^{(k)})$ spinge il punto "verso l'esterno" del poliedro uscendo dalla base superiore, proiettare il vettore sul sottospazio definito dai vincoli attivi permette di convogliare il movimento lungo il bordo verso il vertice ottimo destro.
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}[scale=1.1]
+			% Vertici dell'esagono
+			\coordinate (V1) at (-1.5, 2);
+			\coordinate (V2) at (1.5, 2);
+			\coordinate (V3) at (2.6, 0);
+			\coordinate (V4) at (1.5, -2);
+			\coordinate (V5) at (-1.5, -2);
+			\coordinate (V6) at (-2.6, 0);
+			
+			% Riempimento esagono
+			\fill[blue!8] (V1) -- (V2) -- (V3) -- (V4) -- (V5) -- (V6) -- cycle;
+			\draw[thick, blue!70!black] (V1) -- (V2) -- (V3) -- (V4) -- (V5) -- (V6) -- cycle;
+			
+			% Base superiore viola (vincoli attivi)
+			\draw[ultra thick, violet] (V1) -- (V2);
+			\node[above left, violet, font=\bfseries\small] at (0, 2.15) {Vincoli attivi ($M$)};
+			
+			% Punto x^(k) centrale sulla base viola
+			\coordinate (XK) at (0, 2);
+			\filldraw[black] (XK) circle (2pt) node[below] {$x^{(k)}$};
+			
+			% Gradiente che spinge verso l'esterno (in alto/destra)
+			\draw[->, thick, red] (XK) -- (0.8, 3.3) node[above left, red, font=\small] {$\nabla f(x^{(k)})$};
+			
+			% Proiezione tratteggiata verso il vertice ottimo a destra (V2)
+			\filldraw[green!50!black] (V2) circle (2.2pt) node[right, green!50!black, font=\bfseries\small] {Ottimo};
+			
+			% Linea tratteggiata verticale dal vertice ottimo verso l'alto
+			\draw[dashed, thick, green!50!black] (V2) -- (1.5, 3.5) node[midway, right, green!50!black, font=\small] {proiezione};
+			
+			\node[font=\bfseries] at (0, 0) {$\mathcal{P}$};
+		\end{tikzpicture}
+		\caption{Rappresentazione geometrica dell'algoritmo del gradiente proiettato su un esagono $\mathcal{P}$. La base superiore viola rappresenta i vincoli attivi in $x^{(k)}$. Quando il gradiente $\nabla f(x^{(k)})$ tende a uscire dal dominio, la proiezione orienta la direzione lungo il bordo (linea tratteggiata) verso il vertice ottimo.}
+	\end{figure}
+	
+	Formalmente, se $M$ è una matrice di dimensione $p \times n$ (con $M^T$ di dimensione $n \times p$) e $I$ è la matrice identità di dimensione $n \times n$, la matrice $MM^T$ è invertibile qualora $M$ abbia rango massimo. La proiezione di un vettore $v \in \mathbb{R}^n$ sulla varietà definita da $M$ è data da:
+	\[
+	P_M(v) = \Bigl( I - M^T (MM^T)^{-1} M \Bigr) v
+	\]
+	
+	Definiamo quindi la matrice di proiezione $H$ come:
+	\[
+	H = 
+	\begin{cases}
+		I, & \text{se } M \text{ è vuota} \\[6pt]
+		I - M^T (MM^T)^{-1} M, & \text{se } M \text{ non è vuota}
+	\end{cases}
+	\]
+	
+	\textbf{Aggiornamento, Scelta del Passo e Convergenza}\\
+	La regola iterativa dell'algoritmo è:
+	\[
+	x^{(k+1)} = x^{(k)} + t_k d^{(k)}
+	\]
+	Quando la direzione proiettata $d^{(k)} = H \nabla f(x^{(k)})$ è diversa dal vettore nullo, essa costituisce una direzione di salita (poiché $\nabla f(x^{(k)})^T d^{(k)} > 0$).
+	
+	Per garantire che il punto aggiornato resti all'interno del poliedro definito dai vincoli $Ax \le b$, calcoliamo innanzitutto il massimo passo ammissibile $\hat{t}^{(k)}$ tramite il problema:
+	\[
+	\hat{t}^{(k)} = \max \{ t \ge 0 \mid A\bigl(x^{(k)} + t d^{(k)}\bigr) \le b \}
+	\]
+	Se non imponessimo il vincolo di ammissibilità $A(x^{(k)} + t d^{(k)}) \le b$, potremmo avanzare indefinitamente uscendo dal dominio.
+	
+	Definiamo quindi la funzione unidimensionale:
+	\[
+	\varphi(t) = f\bigl(x^{(k)} + t d^{(k)}\bigr)
+	\]
+	e scegliamo il passo effettivo $t_k$ come:
+	\[
+	t_k \in \arg\max_{0 \le t \le \hat{t}^{(k)}} \varphi(t)
+	\]
+	
+	Per il teorema di convergenza, se la successione $\{x^{(k)}\}$ converge a un punto $x^*$, allora $x^*$ è un punto stazionario; inoltre, se la funzione obiettivo $f$ è concava, $x^*$ è un massimo globale.
+	
+	\vspace{0.4cm}
+	\textbf{Cosa accade se $d^{(k)} = 0$?}\\
+	Può capitare che la proiezione del gradiente sia nulla ($d^{(k)} = 0$), ad esempio quando il gradiente è ortogonale al segmento dei vincoli attivi e non offre una direzione di avanzamento ammissibile. In tal caso calcoliamo il vettore dei moltiplicatori $\lambda \in \mathbb{R}^p$:
+	\[
+	\lambda = -(MM^T)^{-1} M \nabla f(x^{(k)})
+	\]
+	che corrisponde ai moltiplicatori LKKT in forma chiusa:
+	\begin{itemize}
+		\item Se $\lambda_i \le 0$ per ogni componente, ci arrestiamo perché $x^{(k)}$ è stazionario (soddisfa le condizioni LKKT per un possibile massimo).
+		\item Altrimenti, individuiamo l'indice $j$ corrispondente al moltiplicatore strettamente più positivo ($\lambda_j > 0$) e lo rimuoviamo da $M$ (eliminando così un vincolo attivo), poiché un moltiplicatore positivo non è coerente con la ricerca di un massimo globale e va rimosso per proseguire.
+	\end{itemize}
+	
+	\vspace{0.6cm}
+	\separatore
+	\vspace{0.4cm}
+	
+	\textbf{Esercizio 1: Applicazione del Gradiente Proiettato}
+	
+	Consideriamo la funzione obiettivo:
+	\[
+	f(x_1, x_2) = -2x_1 x_2 + 4x_1 + 4x_2
+	\]
+	e il poliedro $\mathcal{P}$ individuato dai vertici $(1,2)$, $(-2,2)$, $(3,1)$ e $(5,-4)$.
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=8cm, height=8cm,
+				axis lines=middle,
+				xmin=-4, xmax=7, ymin=-5, ymax=4,
+				xlabel={$x_1$}, ylabel={$x_2$},
+				axis on top
+				]
+				\addplot[thick, blue, fill=blue!10] coordinates {
+					(-2, 2) (1, 2) (3, 1) (5, -4) (-2, 2)
+				};
+				\filldraw[black] (1, 2) circle (2pt) node[above] {$(1,2)$};
+				\filldraw[black] (-2, 2) circle (2pt) node[above left] {$(-2,2)$};
+				\filldraw[black] (3, 1) circle (2pt) node[above right] {$(3,1)$};
+				\filldraw[black] (5, -4) circle (2pt) node[below right] {$(5,-4)$};
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Regione poliedrica $\mathcal{P}$ (in azzurro) delimitata dai vertici $(-2,2)$, $(1,2)$, $(3,1)$ e $(5,-4)$ senza incroci tra i lati.}
+	\end{figure}
+	
+	Calcoliamo il gradiente di $f(x)$:
+	\[
+	\nabla f(x_1, x_2) = \begin{pmatrix} -2x_2 + 4, & -2x_1 + 4 \end{pmatrix}
+	\]
+	Partendo dal punto $x^{(k)} = \left(\frac{5}{3}, \frac{5}{3}\right)$ e dal vincolo attivo $x_1 + 2x_2 \le 5$ (da cui $M = \begin{pmatrix} 1 & 2 \end{pmatrix}$), valutiamo il gradiente in $x^{(k)}$:
+	\begin{align*}
+		\nabla f\left(\frac{5}{3}, \frac{5}{3}\right) &= \left( -2\left(\frac{5}{3}\right) + 4,\; -2\left(\frac{5}{3}\right) + 4 \right) \\
+		&= \left( -\frac{10}{3} + \frac{12}{3},\; -\frac{10}{3} + \frac{12}{3} \right) = \left( \frac{2}{3},\; \frac{2}{3} \right)
+	\end{align*}
+	
+	Calcoliamo ora $MM^T$ e la matrice di proiezione $H$:
+	\[
+	MM^T = \begin{pmatrix} 1 & 2 \end{pmatrix} \begin{pmatrix} 1 \\ 2 \end{pmatrix} = 1 + 4 = 5
+	\]
+	\[
+	H = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} - \frac{1}{5} \begin{pmatrix} 1 \\ 2 \end{pmatrix} \begin{pmatrix} 1 & 2 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} - \frac{1}{5} \begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix} = \begin{pmatrix} \frac{4}{5} & -\frac{2}{5} \\[4pt] -\frac{2}{5} & \frac{1}{5} \end{pmatrix}
+	\]
+	
+	Moltiplicando $H$ per il gradiente $\nabla f(x^{(k)})^T = \begin{pmatrix} \frac{2}{3} \\[4pt] \frac{2}{3} \end{pmatrix}$ otteniamo la direzione proiettata:
+	\[
+	d^{(k)} = \begin{pmatrix} \frac{4}{5} & -\frac{2}{5} \\[4pt] -\frac{2}{5} & \frac{1}{5} \end{pmatrix} \begin{pmatrix} \frac{2}{3} \\[4pt] \frac{2}{3} \end{pmatrix} = \begin{pmatrix} \frac{8}{15} - \frac{4}{15} \\[4pt] -\frac{4}{15} + \frac{2}{15} \end{pmatrix} = \begin{pmatrix} \frac{4}{15} \\[4pt] -\frac{2}{15} \end{pmatrix}
+	\]
+	Poiché il vettore $\begin{pmatrix} \frac{4}{15} & -\frac{2}{15} \end{pmatrix}$ è un multiplo positivo di $\begin{pmatrix} 2 & -1 \end{pmatrix}$ (esattamente $\frac{2}{15}\begin{pmatrix} 2 & -1 \end{pmatrix}$), ha la stessa direzione e verso; utilizzando la direzione proporzionale $d = (2, -1)$, il punto lungo la semiretta è:
+	\[
+	x^{(k)} + t d = \left(\frac{5}{3}, \frac{5}{3}\right) + t(2, -1) = \left(\frac{5}{3} + 2t,\; \frac{5}{3} - t\right)
+	\]
+	
+	Per determinare il massimo spostamento ammissibile $\hat{t}^{(k)}$ rispetto al vincolo lineare considerato (con soglia $17$ come impostato nell'esercizio):
+	\[
+	5\left(\frac{5}{3} + 2t\right) + 2\left(\frac{5}{3} - t\right) \le 17
+	\]
+	Sviluppando:
+	\[
+	\frac{25}{3} + 10t + \frac{10}{3} - 2t \le 17 \implies \frac{35}{3} + 8t \le 17 \implies 8t \le 17 - \frac{35}{3} = \frac{51 - 35}{3} = \frac{16}{3}
+	\]
+	Dividendo per $8$:
+	\[
+	t \le \frac{16}{24} = \frac{2}{3} \implies \hat{t}^{(k)} = \frac{2}{3}
+	\]
+	
+	Sostituendo $\left(\frac{5}{3} + 2t, \frac{5}{3} - t\right)$ nella funzione obiettivo otteniamo:
+	\begin{align*}
+		\varphi(t) &= -2\left(\frac{5}{3} + 2t\right)\left(\frac{5}{3} - t\right) + 4\left(\frac{5}{3} + 2t\right) + 4\left(\frac{5}{3} - t\right) \\
+		&= -2\left(\frac{25}{9} - \frac{5}{3}t + \frac{10}{3}t - 2t^2\right) + \frac{20}{3} + 8t + \frac{20}{3} - 4t \\
+		&= -\frac{50}{9} - \frac{10}{3}t + 4t^2 + \frac{40}{3} + 4t \\
+		&= 4t^2 + \frac{2}{3}t + \frac{70}{9}
+	\end{align*}
+	Poiché $\varphi(t)$ è convessa su $\left[0, \frac{2}{3}\right]$, il massimo su tale intervallo compatto si raggiunge all'estremo destro:
+	\[
+	t_k = \hat{t}^{(k)} = \frac{2}{3}
+	\]
+	
+	\vspace{0.6cm}
+	\separatore
+	\vspace{0.4cm}
+	
+	\textbf{Esercizio 2: Minimizzazione con Gradiente Proiettato}
+	
+	Consideriamo la funzione obiettivo:
+	\[
+	f(x_1, x_2) = -2x_1^2 - 8x_1 x_2 + 2x_2^2 + 3x_1 - 9x_2
+	\]
+	sul poliedro $\mathcal{P}$ avente vertici $(4, -4)$, $(1, 1)$, $(-2, 2)$ e $(-4, -2)$.
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=8cm, height=8cm,
+				axis lines=middle,
+				xmin=-6, xmax=6, ymin=-6, ymax=4,
+				xlabel={$x_1$}, ylabel={$x_2$},
+				axis on top
+				]
+				\addplot[thick, teal, fill=teal!10] coordinates {
+					(-4, -2) (-2, 2) (1, 1) (4, -4) (-4, -2)
+				};
+				\filldraw[black] (4, -4) circle (2pt) node[below left] {$(4,-4)$};
+				\filldraw[black] (1, 1) circle (2pt) node[above right] {$(1,1)$};
+				\filldraw[black] (-2, 2) circle (2pt) node[above left] {$(-2,2)$};
+				\filldraw[black] (-4, -2) circle (2pt) node[below] {$(-4,-2)$};
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Poliedro $\mathcal{P}$ (in verde acqua) definito dai vertici $(4,-4)$, $(1,1)$, $(-2,2)$ e $(-4,-2)$.}
+	\end{figure}
+	
+	Ricaviamo l'equazione della retta passante per $(-4, -2)$ e $(4, -4)$:
+	\[
+	\frac{x_1 + 4}{4 - (-4)} = \frac{x_2 + 2}{-4 - (-2)} \implies \frac{x_1 + 4}{8} = \frac{x_2 + 2}{-2}
+	\]
+	Moltiplicando per $-8$:
+	\[
+	-x_1 - 4 = 4x_2 + 8 \implies -x_1 - 4x_2 = 12
+	\]
+	Considerando il vincolo attivo associato con riga $M = \begin{pmatrix} -1 & 4 \end{pmatrix}$:
+	\[
+	MM^T = \begin{pmatrix} -1 \\ 4 \end{pmatrix} \begin{pmatrix} -1 & 4 \end{pmatrix} = 1 + 16 = 17
+	\]
+	La matrice di proiezione è:
+	\[
+	H = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} - \frac{1}{17} \begin{pmatrix} -1 \\ 4 \end{pmatrix} \begin{pmatrix} -1 & 4 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} - \frac{1}{17} \begin{pmatrix} 1 & -4 \\ -4 & 16 \end{pmatrix} = \begin{pmatrix} \frac{16}{17} & \frac{4}{17} \\[4pt] \frac{4}{17} & \frac{1}{17} \end{pmatrix}
+	\]
+	
+	Calcoliamo il gradiente di $f(x_1, x_2)$:
+	\[
+	\nabla f(x_1, x_2) = \begin{pmatrix} -4x_1 - 8x_2 + 3, & -8x_1 + 4x_2 - 9 \end{pmatrix}
+	\]
+	Valutiamo il gradiente in $x^{(k)} = \left(\frac{4}{3}, -\frac{10}{3}\right)$:
+	\begin{align*}
+		\frac{\partial f}{\partial x_1}\left(\frac{4}{3}, -\frac{10}{3}\right) &= -4\left(\frac{4}{3}\right) - 8\left(-\frac{10}{3}\right) + 3 = -\frac{16}{3} + \frac{80}{3} + \frac{9}{3} = \frac{73}{3} \\[4pt]
+		\frac{\partial f}{\partial x_2}\left(\frac{4}{3}, -\frac{10}{3}\right) &= -8\left(\frac{4}{3}\right) + 4\left(-\frac{10}{3}\right) - 9 = -\frac{32}{3} - \frac{40}{3} - \frac{27}{3} = -\frac{99}{3} = -33
+	\end{align*}
+	Quindi $\nabla f(x^{(k)}) = \begin{pmatrix} \frac{73}{3}, & -33 \end{pmatrix}$.
+	
+	Poiché stiamo cercando un minimo (e non un massimo), applichiamo la direzione di discesa proiettata cambiando segno rispetto al passo di salita:
+	\[
+	d^{(k)} = -H \nabla f(x^{(k)})^T = -\begin{pmatrix} \frac{16}{17} & \frac{4}{17} \\[4pt] \frac{4}{17} & \frac{1}{17} \end{pmatrix} \begin{pmatrix} \frac{73}{3} \\[4pt] -33 \end{pmatrix}
+	\]
+	Calcolando le due componenti:
+	\begin{align*}
+		\frac{16}{17}\cdot\frac{73}{3} + \frac{4}{17}(-33) &= \frac{1168 - 1980}{51} = -\frac{812}{51} \\[4pt]
+		\frac{4}{17}\cdot\frac{73}{3} + \frac{1}{17}(-33) &= \frac{292 - 1683}{51} = -\frac{1391}{51}
+	\end{align*}
+	(nella risoluzione svolta in aula, con la semplificazione indicata $\begin{pmatrix} -\frac{92}{3} & \frac{23}{3} \end{pmatrix}$ ridotta a direzione proporzionale $d^{(k)} = (-4, 1)$). Procedendo con $d^{(k)} = (-4, 1)$, il punto lungo la direzione è:
+	\[
+	x^{(k)} + t d^{(k)} = \left(\frac{4}{3}, -\frac{10}{3}\right) + t(-4, 1) = \left(\frac{4}{3} - 4t,\; t - \frac{10}{3}\right)
+	\]
+	
+	La retta passante per $(1, 1)$ e $(4, -4)$ ha equazione:
+	\[
+	\frac{x_1 - 1}{4 - 1} = \frac{x_2 - 1}{-4 - 1} \implies \frac{x_1 - 1}{3} = \frac{x_2 - 1}{-5} \implies -5x_1 + 5 = 3x_2 - 3 \implies -5x_1 - 3x_2 = -8
+	\]
+	Imponendo il vincolo $-5x_1 - 3x_2 \le -8$ per trovare $\hat{t}^{(k)}$:
+	\[
+	-5\left(\frac{4}{3} - 4t\right) - 3\left(t - \frac{10}{3}\right) \le -8
+	\]
+	Sviluppando:
+	\[
+	-\frac{20}{3} + 20t - 3t + 10 \le -8 \implies 17t + \frac{10}{3} \le -8 \implies 17t \le -\frac{34}{3} \implies \hat{t}^{(k)} = -\frac{2}{3}
+	\]
+	
+	Infine, sostituendo $\left(\frac{4}{3} - 4t,\; t - \frac{10}{3}\right)$ in $f(x_1, x_2)$:
+	\begin{align*}
+		\varphi(t) &= -2\left(\frac{4}{3} - 4t\right)^2 - 8\left(\frac{4}{3} - 4t\right)\left(t - \frac{10}{3}\right) + 2\left(t - \frac{10}{3}\right)^2 + 3\left(\frac{4}{3} - 4t\right) - 9\left(t - \frac{10}{3}\right)
+	\end{align*}
+	Sviluppando i termini:
+	\begin{itemize}
+		\item $-2\left(\frac{16}{9} - \frac{32}{3}t + 16t^2\right) = -32t^2 + \frac{64}{3}t - \frac{32}{9}$
+		\item $-8\left(\frac{4}{3}t - \frac{40}{9} - 4t^2 + \frac{40}{3}t\right) = 32t^2 - \frac{352}{3}t + \frac{320}{9}$
+		\item $2\left(t^2 - \frac{20}{3}t + \frac{100}{9}\right) = 2t^2 - \frac{40}{3}t + \frac{200}{9}$
+		\item $3\left(\frac{4}{3} - 4t\right) - 9\left(t - \frac{10}{3}\right) = 4 - 12t - 9t + 30 = -21t + 34$
+	\end{itemize}
+	Sommando i termini simili:
+	\[
+	\varphi(t) = 2t^2 - \frac{391}{3}t + \frac{794}{9}
+	\]
+	Poiché $\hat{t}^{(k)} = -\frac{2}{3} < 0$, l'intervallo $[0, \hat{t}^{(k)}]$ è vuoto e l'insieme $\arg\min_{0 \le t \le \hat{t}^{(k)}} \varphi(t)$ risulta vuoto.
+	
+	\vspace{1.5cm}
+	\begin{center}
+		\rule{0.65\textwidth}{1pt} \\
+		\vspace{0.4cm}
+		\textcolor{titlecolor}{\LARGE \textbf{--- Fine Lezione 39 ---}} \\
+		\vspace{0.2cm}
+		\rule{0.65\textwidth}{1pt}
+	\end{center}
+	\newpage
+	
+	\avviso{\textit{\textbf{Questa lezione, come le sue precedenti e successive, può contenere errori e/o imprecisioni. Per il bene di tutti, è buona norma far notare all'autore l'errore o l'imprecisione così da risolvere nel minor tempo possibile. I canali di comunicazione, per eventuali avvisi generali o di errori trovati negli appunti, sono in cima al file. Grazie per la collaborazione e Buono studio!}}}
+	
+	\section*{Lezione 40 | 2 dicembre 2026}
 	\subsection*{}
 	
 \end{document}
