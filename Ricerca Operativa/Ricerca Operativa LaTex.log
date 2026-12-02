@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.27)  1 DEC 2026 20:53
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.27)  2 DEC 2026 17:40
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1092,17 +1092,17 @@ Overfull \hbox (14.73726pt too wide) in paragraph at lines 2540--2547
  [][] 
  []
 
-[52] [53] [54] [55] [56] [57] [58] [59] [60]
+[52] [53] [54] [55] [56] [57] [58] [59] [60] [61]
 Underfull \hbox (badness 10000) in paragraph at lines 2958--2959
 
  []
 
-[61] [62] [63]
+[62] [63] [64]
 Underfull \hbox (badness 10000) in paragraph at lines 3092--3093
 
  []
 
-[64] [65]
+[65] [66]
 Overfull \hbox (1.0286pt too wide) in paragraph at lines 3180--3181
 []\T1/cmr/m/n/12 (-20) Se os-ser-via-mo l'as-se-gna-men-to am-mis-si-bi-le che 
 ab-bia-mo for-mu-la-to pri-ma ($[] \OT1/cmr/m/n/12 (-20) = 1\OML/cmm/m/it/12 ; 
@@ -1113,33 +1113,27 @@ m/it/12 ; \OT1/cmr/m/n/12 (-20) 0\OML/cmm/m/it/12 ; \OT1/cmr/m/n/12 (-20) 0\OML
 1$\T1/cmr/m/n/12 (-20) ),
  []
 
-[66] [67] [68] [69] [70] [71] [72] [73] [74] [75] [76]
+[67] [68] [69] [70] [71] [72] [73] [74] [75] [76] [77]
 Overfull \hbox (29.3891pt too wide) in paragraph at lines 3712--3713
  [][] 
  []
 
-[77] [78] [79] [80] [81] [82] [83] [84] [85] [86] [87] [88] [89] [90] [91]
-[92] [93] [94] [95] [96] [97] [98] [99] [100] [101] [102] [103] [104] [105]
+[78] [79] [80] [81] [82] [83] [84] [85] [86] [87] [88] [89] [90] [91] [92]
+[93] [94] [95] [96] [97] [98] [99] [100] [101] [102] [103] [104] [105] [106]
 Overfull \hbox (10.4278pt too wide) in paragraph at lines 4836--4838
 \T1/cmr/m/n/12 (-20) L'obiettivo è ba-nal-men-te tro-va-re la mi-glior com-bi-n
 a-zio-ne ba-sa-ta sul \T1/cmr/bx/n/12 (-20) rap-por-to saturazione-valore\T1/cm
 r/m/n/12 (-20) :
  []
 
-[106] [107] [108] [109] [110] [111] [112] [113] [114] [115] [116] [117]
-[118] [119] [120] [121] [122] [123] [124] [125] [126] [127]
-Underfull \hbox (badness 1715) in paragraph at lines 5767--5770
+[107] [108] [109] [110] [111] [112] [113] [114] [115] [116] [117] [118]
+[119] [120] [121] [122] [123] [124] [125] [126] [127] [128] [129] [130]
+Underfull \hbox (badness 1715) in paragraph at lines 5768--5770
 \T1/cmr/m/n/12 (+20) Ora che pos-se-dia-mo tut-ti gli stru-men-ti, pos-sia-mo e
 nun-cia-re il teo-re-ma che ge-ne-ra
  []
 
-[128] [129] [130] [131] [132]
-Overfull \hbox (6.8034pt too wide) detected at line 6020
-\OML/cmm/m/it/12 A[] \OT1/cmr/m/n/12 = []  =[]\OMS/cmsy/m/n/12 )  \OML/cmm/m/it
-/12 A[] \OT1/cmr/m/n/12 = [] [] = [] = []
- []
-
-[133] [134] [135] [136]
+[131] [132] [133] [134] [135] [136] [137] [138] [139]
 Overfull \hbox (90.9231pt too wide) detected at line 6211
 []  \OT1/cmr/m/n/12 =[]\OMS/cmsy/m/n/12 )  \OT1/cmr/m/n/12 6\OML/cmm/m/it/12 x[
 ] \OT1/cmr/m/n/12 = 52  =[]\OMS/cmsy/m/n/12 )  \OML/cmm/m/it/12 x[] \OT1/cmr/m/
@@ -1147,37 +1141,36 @@ n/12 = [] = [] \OMS/cmsy/m/n/12 ^^Y \OT1/cmr/m/n/12 8\OML/cmm/m/it/12 :\OT1/cmr
 /m/n/12 66
  []
 
-[137] [138] [139] [140] [141] [142] [143] [144] [145] [146] [147] [148]
-[149] [150] [151] [152] [153] [154] [155] [156] [157] [158] [159]
+[140] [141] [142] [143] [144] [145] [146] [147] [148] [149] [150] [151]
+[152] [153] [154] [155] [156] [157] [158] [159] [160] [161] [162]
 Underfull \hbox (badness 10000) in paragraph at lines 7206--7207
 
  []
 
-[160] [161] [162] [163] [164] [165] [166] [167] [168] [169] [170] [171]
-[172] [173] [174] [175] [176] [177] [178] [179] [180] [181] [182] [183]
-[184] [185] [186] [187]
+[163] [164] [165] [166] [167] [168]
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <14.4> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 7432.
+ [169] [170] [171] [172] [173] [174]
+[175] [176] [177] [178] [179] [180] [181] [182] [183] [184] [185] [186]
+[187] [188] [189] [190] [191] [192]
 Underfull \hbox (badness 10000) in paragraph at lines 8503--8504
 
  []
 
-[188] [189]
+[193] [194]
 Overfull \hbox (47.47517pt too wide) detected at line 8595
 []
  []
 
-[190] [191] [192] [193] [194] [195] [196] [197] [198] [199] [200] [201]
-[202] [203] [204] [205] [206] [207] [208] [209] [210] [211] [212] [213]
-[214] [215] [216] [217] [218] [219] [220] [221] [222] [223] [224] [225]
-[226] [227] [228] [229] [230] [231] [232] [233] [234] [235] [236] [237]
-[238] [239] [240] [241] [242] [243] [244] [245] [246] [247] [248] [249]
-[250] [251] [252] [253] [254] [255] [256] [257] [258] [259] [260] [261]
-[262] [263] [264] [265] [266]
-Underfull \hbox (badness 10000) in paragraph at lines 12375--12377
-
- []
-
+[195] [196] [197] [198] [199] [200] [201] [202] [203] [204] [205] [206]
+[207] [208] [209] [210] [211] [212] [213] [214] [215] [216] [217] [218]
+[219] [220] [221] [222] [223] [224] [225] [226] [227] [228] [229] [230]
+[231] [232] [233] [234] [235] [236] [237] [238] [239] [240] [241] [242]
+[243] [244] [245] [246] [247] [248] [249] [250] [251] [252] [253] [254]
+[255] [256] [257] [258] [259] [260] [261] [262] [263] [264] [265] [266]
 [267] [268] [269] [270] [271] [272] [273] [274] [275] [276] [277] [278]
-[279] [280] [281] [282] [283] [284] [285] [286]
+[279] [280] [281] [282] [283] [284] [285] [286] [287] [288] [289] [290]
+[291] [292] [293] [294]
 Overfull \hbox (4.43698pt too wide) detected at line 13409
 [] [] [] \OT1/cmr/m/n/12 = [] [] = 4\OML/cmm/m/it/12 x[] \OT1/cmr/m/n/12 + 2\OM
 L/cmm/m/it/12 x[]x[] \OT1/cmr/m/n/12 + 3\OML/cmm/m/it/12 x[]x[] \OT1/cmr/m/n/12
@@ -1185,8 +1178,8 @@ L/cmm/m/it/12 x[]x[] \OT1/cmr/m/n/12 + 3\OML/cmm/m/it/12 x[]x[] \OT1/cmr/m/n/12
 2 + 5\OML/cmm/m/it/12 x[]x[] \OT1/cmr/m/n/12 + 5\OML/cmm/m/it/12 x[]
  []
 
-[287] [288] [289] [290] [291] [292] [293] [294] [295] [296] [297] [298]
-[299] [300] [301] [302] [303]
+[295] [296] [297] [298] [299] [300] [301] [302] [303] [304] [305] [306]
+[307] [308] [309] [310] [311] [312]
 Package pgfplots info on input line 14172: fill between: activating layered gra
 phics
 \pgf@layerbox@axis background=\box75
@@ -1208,13 +1201,13 @@ phics
 Package pgfplots info on input line 14172: Setting layers 'axis background,axis
  grid,axis ticks,axis lines,axis tick labels,pre main,main,axis descriptions,ax
 is foreground'...
- [304] [305] [306] [307] [308]
+ [313] [314] [315] [316] [317]
 Underfull \hbox (badness 1325) in paragraph at lines 14344--14346
 \T1/cmr/m/n/12 (+20) Inseriamo i gra-dien-ti nel-l'e-qua-zio-ne di sta-zio-na-r
 ie-tà La-gran-gia-na (ag-giun-gen-do i due
  []
 
-[309]
+[318]
 Underfull \hbox (badness 10000) in paragraph at lines 14424--14424
 []|\T1/cmr/m/n/12 (+20) Funzione obiet-ti-vo al
  []
@@ -1241,12 +1234,12 @@ Underfull \hbox (badness 10000) in paragraph at lines 14424--14424
 []|\T1/cmr/m/n/12 (+20) Funzione obiet-ti-vo al
  []
 
-[310]
+[319]
 Underfull \hbox (badness 10000) in paragraph at lines 14440--14442
 
  []
 
-
+[320]
 Underfull \hbox (badness 1325) in paragraph at lines 14473--14473
 []|\T1/cmr/m/n/12 (+20) Moltiplicatore con-cor-de
  []
@@ -1266,7 +1259,7 @@ Underfull \hbox (badness 3872) in paragraph at lines 14473--14473
 []|\T1/cmr/m/n/12 (+20) Moltiplicatore ne-ga-ti-vo
  []
 
-[311] [312] [313] [314] [315] [316]
+[321] [322] [323] [324] [325]
 Underfull \hbox (badness 3281) in paragraph at lines 14709--14709
 \T1/cmr/m/n/10.95 (+20) con-ves-so con mi-ni-mo glo-ba-le
  []
@@ -1287,7 +1280,7 @@ Overfull \hbox (39.13937pt too wide) in paragraph at lines 14706--14712
  [][] 
  []
 
-[317]
+[326]
 Underfull \hbox (badness 10000) in paragraph at lines 14776--14776
 []|\T1/cmr/m/n/10 (+20) Moltiplicatore po-si-ti-vo
  []
@@ -1313,7 +1306,7 @@ Underfull \hbox (badness 1122) in paragraph at lines 14779--14779
 m/n/10 (+20) ). Sod-di-sfa le
  []
 
-[318] [319] [320]
+[327] [328] [329]
 Underfull \hbox (badness 1803) in paragraph at lines 14840--14841
 []\T1/cmr/bx/n/12 (+20) Condizione Suf-fi-cien-te: \T1/cmr/m/n/12 (+20) Se la m
 a-tri-ce $\OML/cmm/m/it/12 H[]\OMS/cmsy/m/n/12 L\OT1/cmr/m/n/12 (+20) (\OML/cmm
@@ -1321,7 +1314,7 @@ a-tri-ce $\OML/cmm/m/it/12 H[]\OMS/cmsy/m/n/12 L\OT1/cmr/m/n/12 (+20) (\OML/cmm
 mr/bx/n/12 (+20) de-fi-ni-ta po-si-ti-va
  []
 
-[321] [322]
+[330] [331]
 Underfull \hbox (badness 1215) in paragraph at lines 14977--14977
 []|\T1/cmr/m/n/10 (+20) Moltiplicatori di-scor-di. Il
  []
@@ -1341,8 +1334,8 @@ Underfull \hbox (badness 10000) in paragraph at lines 14980--14980
 []|\T1/cmr/m/n/10 (+20) Problema con-ca-vo:
  []
 
-[323] [324] [325] [326] [327] [328] [329] [330] [331] [332] [333] [334]
-[335] [336] [337] [338] (./Ricerca Operativa LaTex.aux)
+[332] [333] [334] [335] [336] [337] [338] [339] [340] [341] [342] [343]
+[344] [345] [346] [347] (./Ricerca Operativa LaTex.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
@@ -1352,11 +1345,11 @@ ed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 42480 strings out of 467363
- 940212 string characters out of 5419000
- 1485964 words of memory out of 6000000
- 69530 multiletter control sequences out of 15000+600000
- 692301 words of font info for 477 fonts, out of 8000000 for 9000
+ 42491 strings out of 467363
+ 940339 string characters out of 5419000
+ 1485989 words of memory out of 6000000
+ 69533 multiletter control sequences out of 15000+600000
+ 692564 words of font info for 477 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  84i,17n,94p,1155b,2356s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbsy10.pfb></u
@@ -1399,11 +1392,12 @@ fb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfrm1728.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfti1000.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/public/cm-super/sfti1095.pfb></usr/share/texliv
 e/texmf-dist/fonts/type1/public/cm-super/sfti1200.pfb></usr/share/texlive/texmf
--dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on "Ricerca Operativa LaTex.pdf" (338 pages, 1985071 bytes).
+-dist/fonts/type1/public/cm-super/sftt1200.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/public/cm-super/sftt1440.pfb>
+Output written on "Ricerca Operativa LaTex.pdf" (347 pages, 2021751 bytes).
 PDF statistics:
- 2229 PDF objects out of 2487 (max. 8388607)
- 1778 compressed objects within 18 object streams
- 733 named destinations out of 1000 (max. 500000)
- 101906 words of extra memory for PDF output out of 106986 (max. 10000000)
+ 2273 PDF objects out of 2487 (max. 8388607)
+ 1810 compressed objects within 19 object streams
+ 742 named destinations out of 1000 (max. 500000)
+ 102418 words of extra memory for PDF output out of 106986 (max. 10000000)
 
