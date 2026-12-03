@@ -52,6 +52,7 @@
 
 % --- LISTE CON SPAZIATURE PIÙ ARIOSE ---
 \usepackage{enumitem}
+\usepackage{needspace}
 \setlist{itemsep=2pt, topsep=3pt, parsep=2pt, partopsep=0pt}
 
 % --- TABELLE PIÙ RESPIRABILI ---
@@ -15568,4 +15569,686 @@
 	\end{center}
 	\newpage
 	
+	\avviso{\textit{\textbf{Questa lezione, come le sue precedenti e successive, può contenere errori e/o imprecisioni. Per il bene di tutti, è buona norma far notare all'autore l'errore o l'imprecisione così da risolvere nel minor tempo possibile. I canali di comunicazione, per eventuali avvisi generali o di errori trovati negli appunti, sono in cima al file. Grazie per la collaborazione e Buono studio!}}}
+	
+	\section*{Lezione 40 | 3 dicembre 2026}
+	\subsection*{Metodi Iterativi per la Minimizzazione e Classificazione LKKT}
+	
+	\subsection*{Metodi Iterativi per la Minimizzazione Libera}
+	
+	Consideriamo il problema fondamentale della minimizzazione non vincolata:
+	\[
+	\min_{x \in \mathbb{R}^n} f(x)
+	\]
+	Per avere la garanzia teorica che il minimo globale esista, partiamo dalle proprietà strutturali delle funzioni studiate in precedenza (convessità, coercività e forme quadratiche). Una volta assicurata l'esistenza della soluzione, costruiamo degli \textbf{algoritmi iterativi} che generano una successione di punti secondo la regola generale:
+	\[
+	x^{(k+1)} = x^{(k)} + t_k d^{(k)}
+	\]
+	dove $d^{(k)} \in \mathbb{R}^n$ è la \textbf{direzione di spostamento} e $t_k \ge 0$ è il \textbf{passo} (o \textit{step-size}).
+	
+	Vale un importante teorema generale di convergenza: \textit{i punti di accumulazione della successione $\{x^{(k)}\}$ generata da un metodo di discesa ben posto sono punti stazionari ($\nabla f(x^*) = \mathbf{0}$); inoltre, se la funzione $f$ è convessa e $x^{(k)} \to x^*$, allora $x^*$ è matematicamente un \textbf{minimo globale}}.
+	
+	Affinché l'algoritmo riduca effettivamente il valore della funzione obiettivo a ogni passo, la direzione $d^{(k)}$ deve essere una \textbf{direzione di discesa}. Valutata in un generico punto $x^*$, una direzione $d$ è detta:
+	\begin{itemize}
+		\item \textbf{Direzione di discesa} se forma un angolo ottuso con il gradiente:
+		\[ \nabla f(x^*) d < 0 \]
+		\item \textbf{Direzione di salita} se forma un angolo acuto con il gradiente:
+		\[ \nabla f(x^*) d > 0 \]
+	\end{itemize}
+	(È bene notare che $\nabla f(x^*) d < 0$ è una condizione sufficiente per la discesa locale, ma non esistono condizioni necessarie e sufficienti elementari applicabili universalmente, poiché nei punti stazionari o di sella possono sorgere comportamenti degeneri).
+	
+	Nel caso della \textbf{minimizzazione libera} (senza vincoli, quindi senza bordi da rispettare), non dobbiamo preoccuparci di uscire dal dominio. Possiamo dunque concentrarci su tre principali famiglie di algoritmi per scegliere $d^{(k)}$ e $t_k$:
+	
+	\vspace{0.4cm}
+	\subsection*{1. Metodo del Gradiente con Ricerca Esatta}
+	Si sceglie come direzione l'antigradiente $d^{(k)} = -\nabla f(x^{(k)})$ e si determina la lunghezza del passo $T_k$ minimizzando esattamente la funzione lungo la semiretta di discesa:
+	\[
+	T_k \in \arg\min_{t \ge 0} f\bigl(x^{(k)} + t d^{(k)}\bigr)
+	\]
+	Sebbene teoricamente ideale, calcolare l'esatto $\arg\min$ unidimensionale a ogni singola iterazione può risultare computazionalmente costoso.
+	
+	\vspace{0.4cm}
+	\subsection*{2. Metodo del Gradiente a Passo Costante ($\gamma$)}
+	Per evitare il costo della ricerca esatta, si fissa un passo costante $\gamma > 0$ (che in pratica può anche essere stimato o ridotto iterativamente se non si conoscono le costanti del problema), aggiornando il punto tramite:
+	\[
+	x^{(k+1)} = x^{(k)} - \gamma \nabla f(x^{(k)})
+	\]
+	Affinché questo metodo converga, è necessario che il passo $\gamma$ non sia troppo grande. Il \textbf{teorema di convergenza} richiede infatti l'ipotesi:
+	\[
+	0 < \gamma < \frac{2}{L}
+	\]
+	dove $L > 0$ è la \textbf{costante di Lipschitz} del gradiente di $f(x)$.
+	
+	\textit{Richiamo sulla Lipschitzianità:} Una funzione $g : \mathbb{R} \to \mathbb{R}$ si dice \textit{Lipschitziana} se esiste una costante $L > 0$ tale che $|g(y) - g(x)| \le L |y - x|$ per ogni $x, y$. La più piccola costante $L$ per cui tale disuguaglianza vale è detta costante di Lipschitz. Nel nostro contesto vettoriale, la Lipschitzianità del gradiente si esprime come:
+	\[
+	\Vert \nabla f(y) - \nabla f(x) \Vert \le L \Vert y - x \Vert, \qquad \forall x, y \in \mathbb{R}^n
+	\]
+	Se scegliamo $\gamma \ge \frac{2}{L}$, il metodo non funziona e diverge oscillando. Nel caso particolare delle \textbf{funzioni quadratiche}, la costante $L$ coincide esattamente con il \textbf{massimo autovalore della matrice Hessiana} ($L = \lambda_{\max}(H_f)$). Ad esempio, per la funzione quadratica $f(x_1, x_2) = 4x_1^2 + x_2^2$, la matrice Hessiana è:
+	\[
+	H_f = \begin{pmatrix} 8 & 0 \\ 0 & 2 \end{pmatrix} \quad \text{(oppure, considerando } 8x_1^2 + x_2^2 \text{, } H_f = \begin{pmatrix} 16 & 0 \\ 0 & 2 \end{pmatrix}\text{)}
+	\]
+	Con $L = \lambda_{\max} = 16$, la condizione di convergenza impone di scegliere il passo $\gamma < \frac{2}{16}$.
+	
+	\vspace{0.4cm}
+	\subsection*{3. Metodo di Newton}
+	Il metodo di Newton sfrutta non solo la pendenza (gradiente), ma anche la \textbf{curvatura} della funzione tramite la matrice Hessiana, aggiornando il punto mediante:
+	\[
+	x^{(k+1)} = x^{(k)} - \bigl[ H_f(x^{(k)}) \bigr]^{-1} \nabla f(x^{(k)})
+	\]
+	In questo schema il passo è unitario ($t_k = 1$) e la direzione di Newton è $d^{(k)} = -\bigl[ H_f(x^{(k)}) \bigr]^{-1} \nabla f(x^{(k)})$. Se $H_f(x^{(k)})$ è definita positiva, tale direzione è sicuramente una direzione di discesa, poiché:
+	\[
+	\nabla f(x^{(k)})^T d^{(k)} = -\nabla f(x^{(k)})^T \bigl[ H_f(x^{(k)}) \bigr]^{-1} \nabla f(x^{(k)}) < 0 \quad (\text{per } \nabla f(x^{(k)}) \neq \mathbf{0})
+	\]
+	\begin{itemize}
+		\item \textbf{Vantaggi:} La convergenza è enormemente più veloce rispetto ai metodi del gradiente (convergenza quadratica; su funzioni quadratiche convesse converge in un solo passo).
+		\item \textbf{Svantaggi:} Richiede il calcolo e l'inversione della matrice Hessiana a ogni iterazione, operazione molto onerosa per dimensioni $n$ elevate. Inoltre, non converge globalmente da qualsiasi punto iniziale.
+	\end{itemize}
+	
+	\textbf{Teorema di Convergenza Locale di Newton:}\\
+	Sia $f$ una funzione convessa con minimo globale $x^*$. Sotto il seguente sistema di ipotesi:
+	\[
+	\begin{cases}
+		x^{(0)} \text{ è sufficientemente vicino a } x^* \quad \bigl(\exists \, \varepsilon > 0 : \Vert x^{(0)} - x^* \Vert < \varepsilon\bigr) \\[4pt]
+		H_f(x^*) > 0 \quad \bigl(\text{matrice Hessiana definita positiva, e } H_f(x^{(0)}) > 0\bigr)
+	\end{cases}
+	\]
+	allora la successione $\{x^{(k)}\}$ converge a $x^*$ (che è minimo globale). L'ipotesi di vicinanza $\Vert x^{(0)} - x^* \Vert < \varepsilon$ è tuttavia teoricamente insoddisfacente all'atto pratico, poiché non conoscendo a priori $x^*$, non possiamo sapere se il punto di partenza $x^{(0)}$ sia davvero abbastanza vicino.
+	
+	\vspace{0.6cm}
+	\separatore
+	\vspace{0.4cm}
+	
+	\subsection*{Esercizio 1: Confronto tra Passo Costante, Newton e Passo Esatto (Argomento d'Esame)}
+	
+	Consideriamo la funzione quadratica convessa:
+	\[
+	f(x_1, x_2) = \frac{1}{2}x_1^2 + 5x_2^2
+	\]
+	partendo dal punto iniziale $x^{(0)} = (10, 1)$, dove la funzione vale:
+	\[
+	f(10, 1) = \frac{1}{2}(10)^2 + 5(1)^2 = 50 + 5 = 55
+	\]
+	Calcoliamo il gradiente e la matrice Hessiana di $f(x)$:
+	\[
+	\nabla f(x_1, x_2) = \begin{pmatrix} x_1, \quad 10x_2 \end{pmatrix}, \qquad H_f(x) = \begin{pmatrix} 1 & 0 \\ 0 & 10 \end{pmatrix}
+	\]
+	Nel punto iniziale $x^{(0)} = (10, 1)$, il gradiente è $\nabla f(10, 1) = \begin{pmatrix} 10, \quad 10 \end{pmatrix}$. Eseguiamo ora un'iterazione con ciascuno dei tre metodi:
+	
+	\textbf{1. Passo Costante:}\\
+	Stimiamo la costante di Lipschitz $L$ come il massimo autovalore della matrice Hessiana:
+	\[
+	L = \max_i \lambda_i(H_f) = \max \{1, 10\} = 10
+	\]
+	La condizione di convergenza richiede $\gamma < \frac{2}{L} = \frac{2}{10} = \frac{1}{5}$. Scegliamo un valore intermedio tra $0$ e $\frac{1}{5}$, ad esempio $\gamma = \frac{1}{10}$:
+	\[
+	x^{(1)} = x^{(0)} - \gamma \nabla f(x^{(0)}) = \begin{pmatrix} 10, \quad 1 \end{pmatrix} - \frac{1}{10} \begin{pmatrix} 10, \quad 10 \end{pmatrix} = \begin{pmatrix} 10 - 1 \\ 1 - 1 \end{pmatrix} = \begin{pmatrix} 9, \quad 0 \end{pmatrix}
+	\]
+	Nel nuovo punto $(9, 0)$, la funzione obiettivo scende a:
+	\[
+	f(9, 0) = \frac{1}{2}(9)^2 + 5(0)^2 = \frac{81}{2} = 40.5 < 55
+	\]
+	
+	\textbf{2. Metodo di Newton:}\\
+	Essendo $f$ una funzione quadratica strettamente convessa, il metodo di Newton converge esattamente in un solo passo (al più $n$ passi nei sistemi lineari generali):
+	\[
+	x^{(1)} = x^{(0)} - \bigl[ H_f(x^{(0)}) \bigr]^{-1} \nabla f(x^{(0)}) = \begin{pmatrix} 10, \quad 1 \end{pmatrix} - \begin{pmatrix} 1 & 0 \\ 0 & 10 \end{pmatrix}^{-1} \begin{pmatrix} 10, \quad 10 \end{pmatrix}
+	\]
+	Calcolando l'inversa della matrice diagonale:
+	\[
+	x^{(1)} = \begin{pmatrix} 10, \quad 1 \end{pmatrix} - \begin{pmatrix} 1 & 0 \\ 0 & \frac{1}{10} \end{pmatrix} \begin{pmatrix} 10, \quad 10 \end{pmatrix} = \begin{pmatrix} 10, \quad 1 \end{pmatrix} - \begin{pmatrix} 10, \quad 1 \end{pmatrix} = \begin{pmatrix} 0, \quad 0 \end{pmatrix}
+	\]
+	Raggiungiamo immediatamente il minimo globale $(0,0)$ dove $f(0,0) = 0$.
+	
+	\textbf{3. Gradiente con Passo Esatto (Ideale):}\\
+	Lungo la direzione di discesa $d^{(0)} = -\nabla f(x^{(0)}) = (-10, -10)$, costruiamo la funzione unidimensionale $\varphi(t)$:
+	\[
+	\varphi(t) = f\bigl((10, 1) - t(10, 10)\bigr) = f(10 - 10t,\; 1 - 10t)
+	\]
+	Sostituendo nella funzione obiettivo:
+	\begin{align*}
+		\varphi(t) &= \frac{1}{2}(10 - 10t)^2 + 5(1 - 10t)^2 \\
+		&= \frac{1}{2}(100 - 200t + 100t^2) + 5(1 - 20t + 100t^2) \\
+		&= 50 - 100t + 50t^2 + 5 - 100t + 500t^2 \\
+		&= 550t^2 - 200t + 55
+	\end{align*}
+	Per trovare il minimo di $\varphi(t)$, annulliamo la sua derivata prima $\varphi'(t) = 0$:
+	\[
+	\varphi'(t) = 1100t - 200 = 0 \implies t = \frac{200}{1100} = \frac{2}{11}
+	\]
+	Il punto aggiornato con il passo esatto è dunque:
+	\[
+	x^{(1)} = \begin{pmatrix} 10, \quad 1 \end{pmatrix} - \frac{2}{11} \begin{pmatrix} 10, \quad 10 \end{pmatrix} = \left(10 - \frac{20}{11},\; 1 - \frac{20}{11}\right) = \left(\frac{90}{11},\; -\frac{9}{11}\right)
+	\]
+	
+	\vspace{0.6cm}
+	\separatore
+	\vspace{0.4cm}
+	
+	\subsection*{Esercizio 2: Classificazione LKKT e Direzioni Ammissibili di Salita/Discesa}
+	
+	Consideriamo il seguente problema vincolato:
+	\[
+	\begin{cases}
+		\min / \max \quad f(x_1, x_2) = x_1 - x_2^2 \\[4pt]
+		g_1(x) = x_1^2 + x_2^2 - 9 \le 0 \\
+		g_2(x) = x_1^2 - 1 \le 0
+	\end{cases}
+	\]
+	Il vincolo $g_1(x) \le 0$ impone di restare all'interno del cerchio centrato nell'origine di raggio $3$ ($x_1^2 + x_2^2 \le 9$), mentre $g_2(x) \le 0$ equivale a $-1 \le x_1 \le 1$, tagliando il cerchio mediante due rette verticali.
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=8.5cm, height=8.5cm,
+				axis lines=middle,
+				xmin=-4, xmax=4, ymin=-4, ymax=4,
+				xlabel={$x_1$}, ylabel={$x_2$},
+				axis on top,
+				clip=false,
+				samples=100
+				]
+				% Riempimento dominio ammissibile: intersezione tra cerchio r=3 e striscia -1 <= x1 <= 1
+				\begin{scope}
+					\clip (-1, -3.5) rectangle (1, 3.5);
+					\fill[blue!10] (0,0) circle (3);
+				\end{scope}
+				
+				% Cerchio x1^2 + x2^2 = 9
+				\draw[thick, blue] (0,0) circle (3);
+				
+				% Rette verticali x1 = -1 e x1 = 1
+				\draw[thick, red] (-1, -3.6) -- (-1, 3.6);
+				\draw[thick, red] (1, -3.6) -- (1, 3.6);
+				
+				% Punti candidati LKKT
+				\filldraw[black] (1, 0) circle (2pt) node[right, xshift=3pt, font=\footnotesize] {$(1,0)$};
+				\filldraw[black] (-1, 0) circle (2pt) node[left, xshift=-3pt, font=\footnotesize] {$(-1,0)$};
+				\filldraw[black] (1, 2.828) circle (2pt) node[right, xshift=3pt, font=\footnotesize] {$(1,\sqrt{8})$};
+				\filldraw[black] (1, -2.828) circle (2pt) node[right, xshift=3pt, font=\footnotesize] {$(1,-\sqrt{8})$};
+				\filldraw[black] (-1, 2.828) circle (2pt) node[left, xshift=-3pt, font=\footnotesize] {$(-1,\sqrt{8})$};
+				\filldraw[black] (-1, -2.828) circle (2pt) node[left, xshift=-3pt, font=\footnotesize] {$(-1,-\sqrt{8})$};
+				\filldraw[black] (-0.5, 2.958) circle (2pt) node[right, xshift=2pt, font=\small\bfseries] {$G$};
+				\filldraw[black] (-0.5, -2.958) circle (2pt) node[right, xshift=2pt, font=\small\bfseries] {$H$};
+				
+				% Legenda per i due punti con coordinate frazionarie
+				\node[anchor=north, align=center, font=\scriptsize] at (0, -4.35) {$G = \left(-\frac{1}{2}, \sqrt{\frac{35}{4}}\right)$ \quad $H = \left(-\frac{1}{2}, -\sqrt{\frac{35}{4}}\right)$};
+				
+				\node[font=\bfseries] at (0, 1.2) {$D$};
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Dominio ammissibile $D$ (in azzurro), ottenuto dall'intersezione tra il cerchio $x_1^2 + x_2^2 \le 9$ (in blu) e la fascia verticale $-1 \le x_1 \le 1$ (in rosso). Lungo il bordo sono evidenziati gli otto punti stazionari LKKT riportati in tabella.}
+	\end{figure}
+	
+	La tabella riassuntiva dei candidati LKKT del problema è la seguente:
+	
+	\begin{table}[H]
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\renewcommand{\arraystretch}{1.4}
+		\begin{tabular}{|c|c|c|c|c|c|c|c|}
+			\hline
+			\textbf{$\boldsymbol{f(x^*)}$} & \textbf{$\boldsymbol{x^*}$} & \textbf{$\boldsymbol{\lambda^*}$} & \textbf{Min Loc} & \textbf{Min Glob} & \textbf{Max Loc} & \textbf{Max Glob} & \textbf{Sella} \\ \hline
+			$1$ & $(1, 0)$ & $(0, -\frac{1}{2})$ & No & No & \textcolor{blue}{\textbf{Sì}} & \textcolor{blue}{\textbf{Sì}} & No \\ \hline
+			$-7$ & $(1, \sqrt{8})$ & $(1, -\frac{3}{2})$ & No & No & No & No & \textcolor{orange}{\textbf{Sì}} \\ \hline
+			$-7$ & $(1, -\sqrt{8})$ & $(1, -\frac{3}{2})$ & No & No & No & No & \textcolor{orange}{\textbf{Sì}} \\ \hline
+			$-1$ & $(-1, 0)$ & $(0, \frac{1}{2})$ & No & No & No & No & \textcolor{orange}{\textbf{Sì}} \\ \hline
+			$-9$ & $(-1, \sqrt{8})$ & $(1, -\frac{1}{2})$ & No & No & No & No & \textcolor{orange}{\textbf{Sì}} \\ \hline
+			$-9$ & $(-1, -\sqrt{8})$ & $(1, -\frac{1}{2})$ & No & No & No & No & \textcolor{orange}{\textbf{Sì}} \\ \hline
+			$-\frac{37}{4}$ & $\left(-\frac{1}{2}, \sqrt{\frac{35}{4}}\right)$ & $(1, 0)$ & \textcolor{green!60!black}{\textbf{Sì}} & \textcolor{green!60!black}{\textbf{Sì}} & No & No & No \\ \hline
+			$-\frac{37}{4}$ & $\left(-\frac{1}{2}, -\sqrt{\frac{35}{4}}\right)$ & $(1, 0)$ & \textcolor{green!60!black}{\textbf{Sì}} & \textcolor{green!60!black}{\textbf{Sì}} & No & No & No \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	\textbf{Analisi delle Direzioni Ammissibili nel Punto $(-1, 0)$}\\
+	Prendiamo il punto di frontiera $x^* = (-1, 0)$, classificato come punto di sella, e verifichiamo l'esistenza sia di una direzione ammissibile di salita sia di una direzione ammissibile di discesa.
+	
+	Calcoliamo innanzitutto il gradiente di $f(x_1, x_2) = x_1 - x_2^2$:
+	\[
+	\nabla f(x_1, x_2) = \begin{pmatrix} 1, & -2x_2 \end{pmatrix} \implies \nabla f(-1, 0) = \begin{pmatrix} 1, & 0 \end{pmatrix}
+	\]
+	
+	\begin{enumerate}
+		\item \textbf{Direzione ammissibile di salita:} \\
+		Scegliamo la direzione $d = (1, 1)$. Spostandoci da $(-1, 0)$ verso $(1, 1)$ entriamo all'interno della fascia $-1 \le x_1 \le 1$ e del cerchio, quindi la direzione è ammissibile. Verifichiamo il prodotto scalare con il gradiente:
+		\[
+		\nabla f(-1, 0) \cdot d = \begin{pmatrix} 1 & 0 \end{pmatrix} \begin{pmatrix} 1 \\ 1 \end{pmatrix} = 1 \cdot 1 + 0 \cdot 1 = 1 > 0
+		\]
+		Essendo strettamente positivo, $d = (1, 1)$ è una direzione ammissibile di salita.
+		
+		\item \textbf{Direzione ammissibile di discesa (e restrizione $\varphi(t)$):} \\
+		Cerchiamo una direzione $d = \begin{pmatrix} d_1 \\ d_2 \end{pmatrix}$ tale che $\nabla f(-1, 0) \cdot d < 0$, ovvero $1 \cdot d_1 + 0 \cdot d_2 = d_1 < 0$. Tuttavia, poiché nel punto $(-1, 0)$ siamo sul bordo sinistro $x_1 = -1$, qualunque spostamento con $d_1 < 0$ ci porterebbe ad avere $x_1 < -1$, uscendo immediatamente dal dominio ammissibile!
+		
+		Scegliamo allora una direzione tangente al bordo verticale: $d = (0, 1)$, con spostamento $t \ge 0$. Il punto lungo la semiretta diventa:
+		\[
+		x^* + t d = (-1, 0) + t(0, 1) = (-1, t), \qquad t \ge 0
+		\]
+		(che rimane ammissibile finché $t \le \sqrt{8}$). Valutiamo la funzione obiettivo lungo questa restrizione $\varphi(t)$:
+		\[
+		\varphi(t) = f(-1, t) = -1 - t^2
+		\]
+		Poiché $-1 - t^2 < -1 = f(-1, 0)$ per ogni $t > 0$, la funzione decresce strettamente lungo tale direzione. Questo dimostra direttamente che $d = (0, 1)$ è una \textbf{direzione ammissibile di discesa} (pur avendo prodotto scalare nullo con il gradiente, grazie al termine quadratico negativo $-t^2$). Avendo trovato sia una direzione ammissibile di salita sia una di discesa, si conferma che $(-1, 0)$ è un punto di sella.
+	\end{enumerate}
+	
+	\vspace{1.5cm}
+	\begin{center}
+		\rule{0.65\textwidth}{1pt} \\
+		\vspace{0.4cm}
+		\textcolor{titlecolor}{\LARGE \textbf{--- Fine Lezione 40 ---}} \\
+		\vspace{0.2cm}
+		\rule{0.65\textwidth}{1pt}
+	\end{center}
+	\newenvironment{teoremablock}[2]{%
+	\needspace{6\baselineskip}
+	\par\medskip
+	\noindent\textbf{\textcolor{titlecolor}{Teorema #1 -- #2}}\par
+	\vspace{0.08cm}
+	\noindent\rule{\linewidth}{0.5pt}\par
+	\vspace{0.12cm}
+}{%
+	\par\vspace{0.08cm}
+	\noindent\rule{\linewidth}{0.3pt}\par
+	\smallskip
+}
+
+\newpage
+\section*{Teoremi del corso}
+
+Questa appendice raccoglie gli enunciati dei teoremi incontrati durante il corso, suddivisi per area tematica e riportati nell'ordine cronologico in cui compaiono negli appunti. Per ogni teorema sono indicati il numero progressivo all'interno della sezione, un titolo descrittivo, l'enunciato copiato dalla sede originale e una spiegazione del significato e delle applicazioni ricavata dal testo che lo circonda. Le dimostrazioni non sono riportate.
+
+\needspace{14\baselineskip}
+\subsection*{Programmazione Lineare}
+
+\begin{teoremablock}{1}{Teorema dell'Ottimo sul Bordo del Poliedro}
+\textit{``La soluzione ottima del problema non è mai un punto indefinito all'interno del Poliedro. Se l'ottimo esiste, si trova sempre sul suo \textbf{bordo}.''}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema fissa una proprietà geometrica fondamentale della Programmazione Lineare: l'ottimo, quando esiste, non può essere un punto interno al poliedro, ma deve appartenere alla sua frontiera. È questa la ragione per cui il corso esclude rigorosamente l'uso delle disuguaglianze strette ($<$ e $>$): esse eliminerebbero i bordi del poliedro, rendendo impossibile ``toccare'' la soluzione ottima. Nella ricerca grafica con le linee di isoguadagno, il teorema giustifica il procedimento di far scorrere la retta di livello verso l'esterno fino all'ultimo punto ancora ammissibile: quel punto cade inevitabilmente sul bordo. La stessa idea anticipa il Teorema Fondamentale dei Vertici e il Teorema Fondamentale della Programmazione Lineare, che raffineranno l'osservazione mostrando quando l'ottimo può essere individuato direttamente in un vertice.
+
+\begin{teoremablock}{2}{Teorema di Rappresentazione di Weyl}
+Dato un poliedro $P$ (che sappiamo essere definito dalla matrice $A$ e dal vettore colonna $b$ nel modello $Ax \leq b$), il teorema afferma che esistono sempre:
+\begin{itemize}
+	\item Un insieme di punti (vertici) $V = \{v_1, v_2, \dots, v_k\} \in P$.
+	\item Un insieme di direzioni (raggi) $E = \{e_1, e_2, \dots, e_p\}$, dove $p$ è semplicemente l'indice massimo dell'insieme $E$ e non c'entra nulla con la lettera $P$ del Poliedro.
+\end{itemize}
+
+Allora l'intero Poliedro $P$ si può esprimere come la \textbf{somma della combinazione convessa dell'insieme $V$ e della combinazione conica dell'insieme $E$}.
+
+$P=Conv(V)+Conp(E)$
+
+In ``Matematichese'' si scrive così:
+\[
+\begin{aligned}
+	P = \left\{ x \in \mathbb{R}^n \;\middle|\; x = \underbrace{\sum_{i=1}^k \lambda_i v_i}_{\text{Comb. Convessa di } V} + \underbrace{\sum_{j=1}^p \mu_j e_j}_{\text{Comb. Conica di } E} \right\}
+\end{aligned}
+\]
+Rispettando ovviamente i vincoli tipici che abbiamo studiato per le due combinazioni:
+\[
+\begin{aligned}
+	& \lambda_i \geq 0 \quad \forall i = 1, \dots, k \quad \text{e} \quad \sum_{i=1}^k \lambda_i = 1 \\
+	& \mu_j \geq 0 \quad \forall j = 1, \dots, p
+\end{aligned}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema mostra che ogni poliedro può essere descritto come somma di due contributi: una combinazione convessa dei suoi vertici, che genera la parte ``chiusa'' e limitata della figura, e una combinazione conica delle sue direzioni, che genera le eventuali direzioni infinite. La somma va intesa come somma di Minkowski: si prende ogni punto generato dalla combinazione convessa di $V$ e lo si tratta come una nuova origine, facendo partire da lì il cono generato da $E$. Il risultato ``spazza'' esattamente l'intero poliedro. L'utilità pratica è permettere il passaggio continuo e senza perdita di informazioni tra la rappresentazione algebrica ``da calcolatore'' $(A,b)$ e la rappresentazione geometrica basata su vertici e direzioni $(V,E)$. È questa scomposizione che rende possibile studiare separatamente il contributo convesso e quello conico della funzione obiettivo, e quindi dimostrare il Teorema Fondamentale della Programmazione Lineare.
+
+\begin{teoremablock}{3}{Teorema Fondamentale della Programmazione Lineare}
+Dato un problema di Programmazione Lineare rigorosamente in \textbf{Formato Primale Standard}, e definiti $V$ (insieme dei vertici) ed $E$ (insieme delle direzioni) come gli insiemi della rappresentazione del suo Poliedro $P$, il teorema afferma che \textbf{si verificherà sempre e soltanto uno dei seguenti tre casi}:
+
+\begin{itemize}
+	\item \textbf{Caso 1: Poliedro Vuoto (Inammissibilità)}\\
+	Il problema non ammette alcuna soluzione ammissibile perché il Poliedro è banalmente vuoto ($P = \emptyset$). Nella pratica geometrica e analitica, questo accade tipicamente quando ci sono \textit{troppi vincoli} o vincoli severamente contraddittori tra loro, rendendo impossibile l'esistenza di uno spazio geometrico condiviso che li rispetti tutti.
+	
+	\item \textbf{Caso 2: Problema Illimitato (Divergenza)}\\
+	Il problema ammette soluzioni ammissibili, ma il valore della Funzione Obiettivo diverge verso $+\infty$. Come dimostrato precedentemente, questo si verifica quando il Poliedro è aperto lungo direzioni favorevoli alla Funzione Obiettivo. Spesso, nei problemi reali, questo è il sintomo della dimenticanza di alcuni limiti fisici, traducendosi in \textit{troppo pochi vincoli} a ``chiudere'' la regione ammissibile.
+	
+	\item \textbf{Caso 3: Esistenza dell'Ottimo Finito (Soluzione sui vertici)}\\
+	Se non si verificano i due casi patologici precedenti (ovvero il Poliedro esiste e la funzione non diverge), allora il problema ammette rigorosamente un ottimo finito. In questo scenario, il teorema garantisce matematicamente che \textbf{uno dei punti dell'insieme $V$ (dunque uno dei vertici del Poliedro) è sicuramente la soluzione ottima} del nostro problema.
+\end{itemize}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema classifica in modo esaustivo tutti gli esiti possibili di un problema di PL in forma primale standard. Il Caso 1 si riconosce dall'insieme dei vertici vuoto ($V=\emptyset$). Il Caso 2 si riconosce verificando se esiste una direzione $e_j$ lungo cui la funzione obiettivo cresce, cioè se $c^T e_j>0$ per almeno una direzione: in tal caso il problema diverge e non ha ottimo finito. Il Caso 3 è quello ``sano'': se non si verificano i due casi patologici, esiste un ottimo finito e coincide con uno dei vertici; per trovarlo è sufficiente calcolare i prodotti $c^T v_i$ per tutti i vertici e scegliere il valore massimo. È questo il fondamento teorico dell'enumerazione dei vertici e, più in generale, del metodo del Simplesso, che si sposta da un vertice all'altro migliorando la funzione obiettivo. La dimostrazione poggia sulla rappresentazione di Weyl: la parte convessa della funzione raggiunge il massimo in un vertice, mentre la parte conica o è irrilevante (se non cresce lungo le direzioni) o produce divergenza.
+
+\begin{teoremablock}{4}{Teorema Fondamentale dei Vertici}
+\textit{``Un punto $\bar{x} \in P$ è un Vertice se e solo se è una \textbf{Soluzione di Base Ammissibile} (S.B.A.).''}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema stabilisce l'equivalenza tra la nozione geometrica di vertice e quella algebrica di Soluzione di Base Ammissibile. Un vertice è un punto del poliedro ottenuto dall'intersezione di un numero sufficiente di vincoli attivi, con la matrice del sottosistema invertibile; una S.B.A. è la soluzione di un sistema quadrato $A_B x_B = b_B$ in cui le variabili di base sono non negative e quelle fuori base sono poste a zero. L'equivalenza è fondamentale perché consente al Simplesso di lavorare algebraicamente sulle basi invece che geometricamente sui vertici: cambiare base significa cambiare vertice. Il documento sottolinea che non ogni intersezione di vincoli è un vertice ammissibile: le altre disuguaglianze devono essere rispettate, altrimenti il punto è un vertice ``inammissibile'' e non appartiene al poliedro. Il teorema collega quindi la definizione geometrica, la caratterizzazione algebrica e l'algoritmo risolutivo.
+
+\begin{teoremablock}{5}{Teorema della Dualità Forte}
+\textit{``Supponiamo che i poliedri del problema primale ($P$) e del problema duale ($D$) siano non vuoti. Allora il valore massimo raggiungibile dal primale sarà esattamente uguale al valore minimo raggiungibile dal duale.''}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Se entrambi i poliedri sono non vuoti, il massimo del primale e il minimo del duale coincidono: all'ottimo vale $c^T x = b^T y$. Il teorema fornisce un certificato di ottimalità: se si trovano una soluzione primale ammissibile $\bar{x}$ e una soluzione duale ammissibile $\bar{y}$ con valori uguali, allora entrambe sono ottime, perché non è possibile migliorare ulteriormente né l'una né l'altra. Il documento illustra il concetto con due fronti che si spingono l'uno verso l'altro fino al punto di collisione: il primale cerca di crescere, il duale di decrescere, e l'ottimo è l'unico punto in cui i due valori si incontrano. La costruzione della soluzione duale complementare con la stessa base $B$ mostra inoltre che, per un vertice primale, il valore duale coincide algebricamente con quello primale; se la soluzione duale complementare è ammissibile, il test di ottimalità è superato. Il teorema è richiamato più volte nel corso, in particolare nella teoria delle reti e nel Max-Flow Min-Cut.
+
+\begin{teoremablock}{6}{Test di Ottimalità Primale}
+Se abbiamo accertato che $\bar{x}$ è un vertice generato da una certa base $B$, il test di ottimalità afferma che:
+\begin{quote}
+	\textit{Una soluzione di base primale $\bar{x}$ è ottima se e solo se la sua soluzione duale complementare associata $\bar{y}$ è ammissibile, ovvero se $\bar{y}_B \geq 0$.}
+\end{quote}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il test si applica esclusivamente sui vertici: prima di calcolare qualsiasi cosa bisogna assicurarsi che $\bar{x}$ sia una soluzione di base ammissibile, altrimenti il test non ha senso. Una volta accertato che $\bar{x}$ è un vertice generato dalla base $B$, si costruisce la soluzione duale complementare con la stessa base e si calcola $\bar{y}_B = (A_B^T)^{-1} c$. Se tutte le componenti di $\bar{y}_B$ sono maggiori o uguali a zero, la soluzione duale è ammissibile e, per il Teorema della Dualità Forte, $\bar{x}$ è ottima. Il test è un ``se e solo se'': se $\bar{y}_B$ ha componenti negative, $\bar{x}$ non è ottima e il Simplesso deve cambiare base. È quindi il criterio teorico di arresto del Simplesso e la giustificazione algebrica della ricerca del vertice ottimo.
+
+\begin{teoremablock}{7}{Test di Ottimalità Duale}
+Questa procedura ci permette di enunciare l'ultima importantissima osservazione della lezione, che funge da Test di Ottimalità quando si lavora a partire dal duale:
+\begin{quote}
+	\textit{``Dato un vertice $\bar{y}$ appartenente al poliedro duale, se la sua soluzione primale complementare $\bar{x}$ risulta \textbf{ammissibile} (ovvero rispetta tutti i vincoli del primale), allora abbiamo la garanzia che $\bar{y}$ è la \textbf{soluzione ottima}.''}
+\end{quote}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} È il test speculare al precedente e si usa quando si parte da un vertice del poliedro duale. Si costruisce la soluzione primale complementare $\bar{x}$ associata alla stessa base e si verifica se rispetta tutti i vincoli del primale. Se è ammissibile, allora primale e duale sono entrambi ammissibili e, per la Dualità Forte, $\bar{y}$ è la soluzione ottima. Nel documento il test viene applicato a un esercizio in cui la soluzione primale complementare viola un vincolo: essendo inammissibile, si deduce con certezza che l'assegnamento duale di partenza non è l'ottimo. I due test di ottimalità (primale e duale) coprono quindi entrambe le direzioni di lettura della dualità e permettono di certificare l'ottimo a partire da uno qualsiasi dei due poliedri.
+
+\needspace{14\baselineskip}
+\subsection*{Programmazione Lineare Intera}
+
+\begin{teoremablock}{1}{Teorema Fondamentale della Programmazione Lineare Intera}
+Esiste un teorema che afferma: \textit{Se i dati del problema sono interi, il valore ottimo del problema su $\mathcal{S}$ coincide esattamente con il valore ottimo del problema sul suo involucro convesso.}
+In termini matematici:
+\[
+\max \{ c^T x \mid x \in \mathcal{S} \} = \max \{ c^T x \mid x \in conv(\mathcal{S}) \}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema afferma che, con dati interi, ottimizzare sulla collezione discreta $\mathcal{S}$ delle soluzioni intere equivale a ottimizzare sul suo involucro convesso $conv(\mathcal{S})$. Poiché i vertici di $conv(\mathcal{S})$ sono, per costruzione, punti a coordinate intere, risolvere il problema continuo su $conv(\mathcal{S})$ restituirebbe direttamente una soluzione intera. Nasce però il ``paradosso risolutivo'' discusso nel documento: conosciamo i vincoli del poliedro continuo $P$, ma non conosciamo la matrice dei vincoli che descrive i lati di $conv(\mathcal{S})$; trovare tutte le faccette dell'involucro convesso è computazionalmente molto più difficile che risolvere il problema originario. In pratica, quindi, non si risolve la PLI passando a $conv(\mathcal{S})$: si usa il rilassato continuo $P$ come stima superiore e si costruiscono algoritmi (tagli, branch and bound) che avvicinano progressivamente l'involucro convesso nascosto. Il teorema spiega perché la PLI è teoricamente equivalente a una PL su $conv(\mathcal{S})$, ma praticamente richiede metodi dedicati.
+
+\begin{teoremablock}{2}{Teorema dell'Unimodularità}
+\textit{Una matrice $A \in \mathbb{R}^{m \times n}$ (con $m \geq n$) di rango massimo si dice totalmente unimodulare se i determinanti di \textbf{tutte} le sue sottomatrici quadrate di rango massimo valgono esclusivamente $+1, \text{ oppure } -1$.}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} L'importanza della totale unimodularità deriva dalla formula dei vertici $\bar{x}_B = A_B^{-1} b_B$. Per la regola di Cramer, il calcolo di $A_B^{-1}$ richiede di dividere per $\det(A_B)$; se la matrice è unimodulare, ogni determinante vale $+1$ o $-1$. Con termini noti $b$ interi, la divisione per $\pm 1$ garantisce che tutte le componenti del vertice siano intere. Di conseguenza, il rilassato continuo di un problema di PLI con matrice unimodulare restituisce automaticamente una soluzione intera, senza bisogno di algoritmi di PLI. L'applicazione diretta citata nel documento è il Problema dell'Assegnamento: la matrice dei suoi vincoli è unimodulare, quindi l'assegnamento può essere risolto come una PL continua e il Simplesso sceglierà sempre un vertice intero. Il teorema fornisce quindi una condizione verificabile che garantisce l'interezza dei vertici e permette di risolvere il rilassato continuo al posto del problema intero.
+
+\begin{teoremablock}{3}{Teorema del Taglio Frazionario di Gomory}
+Data la riga $r$ (quella corrispondente alla variabile di base con valore non intero), il \textbf{Taglio di Gomory} si costruisce con la seguente disuguaglianza:
+\[
+\sum_{j \in N} \{\tilde{a}_{rj}\} x_j \geq \{\bar{x}_r\}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il taglio utilizza la parte frazionaria dei coefficienti e del valore della variabile di base. Al corrente ottimo del rilassato continuo, tutte le variabili non di base $x_j$ con $j\in N$ valgono zero; sostituendo $x_j=0$ nel lato sinistro, la disuguaglianza diventa $0 \geq \{\bar{x}_r\}$. Poiché la riga $r$ è stata scelta proprio perché $\bar{x}_r$ è frazionario, $\{\bar{x}_r\}$ è strettamente positivo e la disuguaglianza è falsa: il taglio esclude quindi l'ottimo continuo. Il teorema di Gomory garantisce d'altra parte che ogni soluzione a coordinate intere rispetta la disuguaglianza, perché la costruzione deriva dalle righe del tableau e dalla proprietà della parte frazionaria. Il taglio è dunque un piano di taglio valido: non elimina soluzioni intere, ma taglia fuori l'ottimo frazionario, costringendo il Simplesso a cercare una soluzione diversa. Il documento sottolinea che la dimostrazione algebrica completa è lunga; ai fini del corso è essenziale comprendere la costruzione e la doppia proprietà di validità ed esclusione.
+\needspace{14\baselineskip}
+\subsection*{Programmazione Lineare su Reti}
+
+\begin{teoremablock}{1}{Teorema degli Alberi e delle Matrici Invertibili}
+\textit{``Ogni Albero di Copertura corrisponde sempre a una matrice quadrata $(n-1) \times (n-1)$ invertibile. Il determinante di questa matrice sarà sempre e soltanto $+1$ oppure $-1$.''}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} In una rete con $n$ nodi, la matrice di incidenza di un albero di copertura ha dimensione $(n-1)\times(n-1)$ ed è invertibile, con determinante $+1$ o $-1$. Questa proprietà è una manifestazione della totale unimodularità delle matrici di incidenza degli alberi: risolvendo il sistema $E_T x_T = b$ con termini noti interi, i valori di flusso ottenuti sono anch'essi interi. Di conseguenza, problemi di logistica con beni indivisibili (camion, pallet) possono essere risolti con la Programmazione Lineare Continua invece che con la Programmazione Lineare Intera, sfruttando la velocità del Simplesso. Il teorema è anche alla base della rappresentazione di una base del Simplesso su Reti: ogni albero di copertura corrisponde a una base, e il fatto che la matrice sia invertibile garantisce che il sistema di base abbia una soluzione unica. Il documento collega esplicitamente questa proprietà al Problema dell'Assegnamento e alla possibilità di ottenere soluzioni intere senza imporre vincoli di interezza.
+
+\begin{teoremablock}{2}{Teorema della Degenerazione nell'Assegnamento}
+\textit{``Ma quindi tutte le soluzioni di base del problema di assegnamento sono degeneri?''}\\
+La risposta è un inconfutabile \textbf{Sì}. La dimostrazione algebrica fornita dal professore è schiacciante: per formare un albero di copertura valido (e quindi una base) in un grafo con $2n$ nodi, ci occorrono esattamente $(2n - 1)$ archi. Tuttavia, poiché l'assegnamento richiede che ogni persona svolga un solo lavoro e ogni lavoro venga eseguito da una sola persona, il numero di collegamenti logici effettivi (gli assegnamenti attivi, col valore di flusso pari a $1$) non potrà mai essere superiore a $n$. La differenza logica tra la dimensione della base geometrica e la dimensione della soluzione reale ci dà il numero di variabili di base costrette matematicamente ad azzerarsi:
+\[ \text{Variabili Degeneri} = (2n - 1) - n = \mathbf{n - 1} \]
+L'assegnamento strutturato su reti è, per sua natura ineluttabile, \textbf{sempre e costantemente una soluzione di base degenere}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema mette in luce una degenerazione strutturale del Problema dell'Assegnamento quando lo si rappresenta come problema di flusso su una rete. Un albero di copertura su $2n$ nodi richiede $2n-1$ archi, quindi una base ha $2n-1$ variabili; ma un assegnamento perfetto attiva al massimo $n$ archi (uno per persona e uno per lavoro). La differenza $(2n-1)-n=n-1$ è il numero di variabili di base che devono necessariamente essere nulle. Nell'esempio del documento con $n=4$, tre variabili di base sono degeneri. La degenerazione non implica che la soluzione non sia ottima: significa che una base contiene variabili a valore zero, e quindi che il Simplesso può incontrare basi degeneri e cicli. Il risultato è una proprietà intrinseca della formulazione, non un errore del modello: la degenerazione deriva dal rapporto tra il numero di archi dell'albero e il numero di assegnamenti effettivi.
+
+\begin{teoremablock}{3}{Teorema del Rango e dell'Unimodularità della Macro-Matrice}
+Il professore introduce qui un Teorema fondamentale: \textbf{Il rango della macro-matrice è esattamente pari a $m+n-1$}.
+Questo significa che per costruire una Base (la sottomatrice quadrata per calcolare i vertici) dovremo estrarre esattamente $(m+n-1) \times (m+n-1)$ elementi.
+Visivamente, la sottomatrice di base si ottiene troncando una riga ridondante dalla matrice di incidenza originaria $E$ (che diventa $\tilde{E}$ di dimensione $n-1$), e mantenendo intatte le righe delle capacità.
+Il Teorema si chiude con una proprietà eccezionale: \textbf{il determinante di qualsiasi Base estratta da questa struttura varrà sempre e soltanto $1$ oppure $-1$}.
+Questa caratteristica rende la matrice \textbf{Totalmente Unimodulare}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} La macro-matrice delle reti capacitate ha $m+n$ righe e $2m$ colonne, ma il suo rango è $m+n-1$: una delle righe di bilancio dei nodi è ridondante, perché la somma dei bilanci è nulla. Una base deve quindi avere dimensione $(m+n-1)\times(m+n-1)$ e si ottiene eliminando una riga dalla matrice di incidenza $E$ e mantenendo le righe delle capacità. Il secondo risultato, il determinante $\pm1$ di ogni base, dimostra che la matrice è totalmente unimodulare. Grazie al Teorema di Interezza, questo permette di trascurare i vincoli di interezza: la geometria del poliedro e l'algebra della matrice forzano il Simplesso a convergere verso una soluzione a coordinate intere. Il teorema giustifica quindi l'uso della PL continua per le reti capacitate e prepara la caratterizzazione delle basi e le condizioni di Bellman.
+
+\begin{teoremablock}{4}{Teorema di Caratterizzazione delle Basi per le Reti Capacitate}
+Passiamo ora al \textbf{Teorema di caratterizzazione delle basi per le reti capacitate}. Questo teorema si adatta a una \textbf{tripartizione degli archi} in tre insiemi distinti: $T$, $L$, e $U$.
+Quando si parla di tripartizione, si intendono matematicamente le seguenti circostanze:
+\begin{itemize}
+	\item $T \cap L = \emptyset$
+	\item $T \cap U = \emptyset$
+	\item $L \cap U = \emptyset$
+	\item $T \cup L \cup U = A$ \quad (dove $A$ indica l'insieme di tutti gli archi del grafo)
+\end{itemize}
+Sappiamo bene che la lettera $T$ maiuscolo indica l'intero albero di copertura, mentre gli insiemi $L$ e $U$ sono archi effettivamente ``liberi'', il che significa che in certi casi possono anche essere vuoti.
+
+Poiché gli archi sono divisi in tre blocchi, vuol dire che lo saranno di conseguenza anche le rispettive variabili del sistema. Il vettore $x$ potrà essere indicizzato come $x_T$, $x_L$, e $x_U$. La stessa identica cosa vale per $w$, utilizzata come variabile di scarto, con la semplice differenza che per gli indici di scarto applichiamo un apice (il ``primo''): le variabili saranno quindi $w_{T'}, w_{L'}, w_{U'}$.
+
+Per questo motivo, la macro-matrice dei vincoli $\begin{bmatrix} E & 0 \\ I & I \end{bmatrix}$ viene decisa a tavolino dal professore per essere \textbf{esapartizionata} (divisa in 6 blocchi colonna). La prima metà delle colonne ospiterà i blocchi non primi ($T, L, U$), mentre la seconda metà ospiterà i blocchi primi ($T', L', U'$).
+
+Analizzando la cardinalità, se l'insieme $T$ (l'albero) contiene per definizione $n-1$ archi, gli archi restanti da piazzare negli insiemi $L$ e $U$ saranno esattamente $m - (n - 1) = m - n + 1$. Pertanto, la cardinalità dell'insieme $L$ (così come quella di $U$) sarà compresa tra $0$ e $m - n + 1$.
+
+A questo punto possiamo ufficialmente terminare l'esposizione del teorema affermando che l'unione \textbf{$T \cup U \cup T' \cup L'$ forma una Base}.
+Possiamo quindi scrivere formalmente che nell'insieme $B$ (le variabili di base) ci sono quelle quattro lettere, mentre nell'insieme $N$, che indica convenzionalmente gli indici non di base, ci saranno le restanti $L$ ed $U'$:
+\[ B = \{T, U, T', L'\} \quad \text{e} \quad N = \{L, U'\} \]
+Data questa tripartizione, possiamo ricavare immediatamente la soluzione di base estesa:
+\[
+\begin{pmatrix} x \\ w \end{pmatrix} =
+\begin{pmatrix} x_T \\ x_L \\ x_U \\ w_{T'} \\ w_{L'} \\ w_{U'} \end{pmatrix} =
+\begin{pmatrix} x_T \\ 0 \\ u_U \\ u_T - x_T \\ u_L \\ 0 \end{pmatrix}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Nelle reti capacitate una base non è semplicemente un albero di copertura: è una tripartizione in cui $T$ è l'albero, $L$ sono gli archi liberi vuoti e $U$ sono gli archi saturi. La base comprende le variabili $T$, $U$ e le variabili di scarto $T'$ e $L'$, mentre restano fuori base $L$ e $U'$. La soluzione di base si legge immediatamente: sugli archi $L$ il flusso è zero, sugli archi $U$ il flusso è saturo ($u_U$), sull'albero il flusso $x_T$ è da calcolare, e gli scarti valgono $u_T-x_T$ su $T'$ e $u_L$ su $L'$. Questa caratterizzazione è ciò che rende il Simplesso su Reti efficiente: invece di invertire una grande matrice, si calcola il flusso sull'albero e si controllano i vincoli di capacità. Il teorema fissa anche le dimensioni: $|T|=n-1$ e $|L|+|U|=m-n+1$, coerentemente con il rango $m+n-1$ della base. È la struttura utilizzata nelle condizioni di Bellman e nei cambi di base.
+
+\begin{teoremablock}{5}{Teorema di Bellman (Ottimalità Primale)}
+Data una tripartizione di base $(T, L, U)$ che genera un flusso ammissibile, se i costi ridotti degli archi liberi vuoti ($L$) sono positivi o nulli ($C^{\pi}_{ij} \ge 0$) e i costi ridotti degli archi saturi ($U$) sono negativi o nulli ($C^{\pi}_{ij} \le 0$), allora la soluzione corrente è l'ottimo.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} È il test di ottimalità per le reti capacitate. Le condizioni sui segni dei costi ridotti sono le Condizioni di Bellman: gli archi vuoti non devono convenire ($C^\pi_{ij}\ge0$), mentre gli archi saturi devono essere convenienti ($C^\pi_{ij}\le0$). Se queste condizioni valgono, il potenziale duale associato alla base è ammissibile. Poiché per ipotesi il flusso primale è già ammissibile, abbiamo contemporaneamente un primale e un duale ammissibili; per il Teorema della Dualità Forte, la soluzione corrente è ottima. Il teorema è quindi l'analogo su reti del test di ottimalità del Simplesso: non serve esplorare tutte le basi, ma basta calcolare i costi ridotti e controllarne i segni. Il documento sottolinea che i costi ridotti si ottengono dai potenziali nodali $\pi$ calcolati sull'albero $T$; la loro verifica è il cuore dell'algoritmo.
+
+\begin{teoremablock}{6}{Teorema di Bellman (bis) (Ottimalità Duale)}
+Data una tripartizione $(T, L, U)$ che genera un potenziale duale ammissibile, se il flusso di base associato risulta a sua volta ammissibile (ovvero i flussi calcolati sull'albero di copertura rispettano rigorosamente i limiti fisici di portata logistica: $0 \le x_T \le u_T$), allora ci troviamo all'ottimo.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Questo teorema è la prospettiva ribaltata del precedente ed è utile quando si applica il Simplesso Duale. Si parte da un sistema di potenziali che soddisfa le Condizioni di Bellman, quindi da un duale ammissibile; si calcola il flusso sull'albero $T$ e si verifica che rispetti $0\le x_T\le u_T$. Se il flusso è ammissibile, allora primale e duale sono entrambi ammissibili e, per la Dualità Forte, la soluzione è ottima. Il vantaggio è poter scegliere il punto di partenza in base a quale delle due ammissibilità è più facile da ottenere: se il duale è già ammissibile, basta controllare il primale; se il primale è già ammissibile, basta controllare il duale. I due teoremi di Bellman coprono quindi le due direzioni del Simplesso su Reti e garantiscono che l'allineamento delle ammissibilità produca l'ottimo globale.
+
+\begin{teoremablock}{7}{Teorema della Variazione dei Costi (Caso 1)}
+Il costo totale della nuova soluzione primale $\bar{x}(\theta)$ è espresso dal teorema della variazione dei costi:
+\[
+c \cdot \bar{x}(\theta) = c \cdot \bar{x} + \theta \cdot C^\pi_{ij}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema descrive l'effetto economico dell'inserimento di un arco vuoto $(i,j)\in L$ con costo ridotto negativo. L'arco entrante genera un ciclo $C=C^+\cup C^-$; aumentando di $\theta$ il flusso sugli archi concordi $C^+$ e diminuendolo di $\theta$ sugli archi discordi $C^-$, i bilanci ai nodi restano invariati. Il costo totale varia linearmente: $c\cdot\bar{x}(\theta)=c\cdot\bar{x}+\theta\,C^\pi_{ij}$. Poiché $C^\pi_{ij}<0$ e $\theta\ge0$, il termine aggiuntivo è negativo e il costo diminuisce; più grande è $\theta$, maggiore è il risparmio. Il valore di $\theta$ non è arbitrario: è limitato dalla saturazione degli archi di $C^+$ e dallo svuotamento degli archi di $C^-$, dando luogo ai limiti $\theta^+$ e $\theta^-$. Il teorema giustifica quindi sia la scelta dell'arco entrante sia il calcolo del passo massimo.
+
+\begin{teoremablock}{8}{Teorema del Costo Modificato (Caso 2)}
+Da questa inversione di verso scaturisce il \textbf{Secondo Cambio}, che incide sul teorema del costo modificato:
+\[
+c \cdot \bar{x}(\theta) = c \cdot \bar{x} - \theta \cdot C^\pi_{ij}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema riguarda il caso opposto: un arco saturo $(i,j)\in U$ con costo ridotto strettamente positivo. Poiché l'arco saturo non è conveniente, conviene scaricarlo. Il verso del ciclo viene invertito rispetto al Caso 1: l'arco violante finisce in $C^-$ e gli archi orientati nel suo stesso senso lo seguono, mentre gli altri stanno in $C^+$. Da qui il segno negativo nella formula del costo modificato. Poiché $C^\pi_{ij}>0$ e $\theta\ge0$, il termine $-\theta C^\pi_{ij}$ è negativo e il costo complessivo diminuisce man mano che si scarica l'arco saturo. Anche in questo caso il passo è limitato dalla capacità degli archi che possono accogliere flusso e dallo svuotamento degli archi discordi. I due teoremi (variazione e costo modificato) esauriscono i due macro-scenari di violazione delle Condizioni di Bellman e costituiscono la base economica del cambio di base nelle reti orientate.
+
+\begin{teoremablock}{9}{Teorema del Max-Flow Min-Cut}
+\textit{``Il valore del flusso massimo trasportabile in una rete da $s$ verso $t$ coincide esattamente con la capacità del taglio di portata minima.''}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema afferma che il massimo flusso inviabile dalla sorgente $s$ alla destinazione $t$ è uguale alla capacità del taglio $s$-$t$ di portata minima. Un taglio è un insieme di archi che, se rimossi, separano $s$ da $t$; la sua capacità è la somma delle portate degli archi che lo attraversano. Il taglio rappresenta il collo di bottiglia strutturale della rete: nessun flusso può superare la capacità di un taglio, e il teorema garantisce che esiste un flusso che raggiunge esattamente il taglio minimo. È un risultato di dualità: il problema del flusso massimo e quello del taglio minimo sono duali, e il teorema è una manifestazione della Dualità Forte. In pratica, se si trova un flusso di valore $V$ e un taglio di capacità $U$ con $V=U$, si ha la certificazione che entrambi sono ottimi. Il documento usa questo criterio per arrestare gli algoritmi di Ford-Fulkerson e per interpretare il significato logistico del collo di bottiglia.
+
+\begin{teoremablock}{10}{Teorema Duale del Taglio}
+Il problema del Flusso Massimo è rigorosamente il \textbf{duale matematico} della ricerca del Taglio di portata Minima. Per effetto del \textit{Teorema di Dualità Forte} e del test di ottimalità, qualora si trovi un piano logistico in cui il flusso inviato ($V$) riesca ad eguagliare matematicamente la portata $U$ di uno qualsiasi dei tagli della rete, scatta il certificato inoppugnabile di garanzia: quello specifico flusso è stato massimizzato al suo limite ultimo, e contemporaneamente si è individuato topologicamente il taglio minimo del grafo.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema esplicita la relazione di dualità tra flusso massimo e taglio minimo. Il problema del flusso massimo ha come duale il problema del taglio di portata minima; la Dualità Forte garantisce che all'ottimo i due valori coincidono. Da ciò segue un criterio operativo di arresto: se il flusso inviato $V$ eguaglia la capacità $U$ di un qualsiasi taglio, allora non è possibile inviare altro flusso (il taglio è una barriera) e quel taglio è necessariamente minimo (perché il flusso lo satura). Il certificato è doppio: certifica l'ottimalità del flusso e l'ottimalità del taglio. Il documento sottolinea che questo è lo stesso meccanismo della Dualità Forte nella PL, applicato alla struttura topologica della rete.
+\needspace{14\baselineskip}
+\subsection*{Programmazione Non Lineare}
+
+\begin{teoremablock}{1}{Teorema di Fermat}
+Sia $f : \mathbb{R}^n \to \mathbb{R}$ una funzione di classe $C^1$ (derivabile con derivate continue). Affinché un punto $\bar{x}$ sia un minimo locale per $f$, è condizione necessaria che il suo gradiente sia nullo:
+\[ \bar{x} \text{ è minimo locale} \implies \nabla f(\bar{x}) = \mathbf{0} \]
+Questo equivale a dire che tutte le derivate parziali si devono annullare simultaneamente nel punto $\bar{x}$:
+\[
+\begin{cases}
+	\frac{\partial f}{\partial x_1}(\bar{x}) = 0 \\
+	\vdots \\
+	\frac{\partial f}{\partial x_n}(\bar{x}) = 0
+\end{cases}
+\]
+Il teorema vale analogamente per i massimi:
+\[ \bar{x} \text{ è massimo locale} \implies \nabla f(\bar{x}) = \mathbf{0} \]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema di Fermat è la condizione necessaria del primo ordine per l'ottimalità libera: in un minimo (o massimo) locale interno al dominio, il gradiente deve annullarsi. I punti in cui $\nabla f(\bar{x})=0$ sono detti punti stazionari e possono essere minimi locali/globali, massimi locali/globali o punti di sella. Il teorema non è invertibile: un punto stazionario non è automaticamente un minimo, e la sua classificazione richiede le derivate seconde. Nel corso è il punto di partenza della teoria della PNL: quando il problema è vincolato, il teorema LKKT generalizza questa condizione aggiungendo i termini dei vincoli attivi; quando nessun vincolo è attivo, il sistema LKKT si riduce proprio a $\nabla f(\bar{x})=0$. È anche lo strumento con cui si costruiscono i candidati ottimi negli esercizi di minimizzazione libera.
+
+\begin{teoremablock}{2}{Teorema delle Condizioni del Secondo Ordine (Matrice Hessiana)}
+Sia $f : \mathbb{R}^n \to \mathbb{R}$ una funzione di classe $C^2$ (ammette derivate seconde continue). Dato un punto stazionario $\bar{x}$ (t.c. $\nabla f(\bar{x}) = 0$), indichiamo con $H_f(\bar{x})$ la Matrice Hessiana di $f$ valutata in $\bar{x}$. Valgono le seguenti implicazioni:
+\begin{enumerate}[label=(\Roman*)]
+	\item Se $\bar{x}$ è un \textbf{minimo locale}, allora $H_f(\bar{x}) \ge 0$ (Hessiana semi-definita positiva).
+	\item Se $H_f(\bar{x}) > 0$ (Hessiana definita positiva), allora $\bar{x}$ è un \textbf{minimo locale} (condizione sufficiente).
+	\item Se $\bar{x}$ è un \textbf{massimo locale}, allora $H_f(\bar{x}) \le 0$ (Hessiana semi-definita negativa).
+	\item Se $H_f(\bar{x}) < 0$ (Hessiana definita negativa), allora $\bar{x}$ è un \textbf{massimo locale} (condizione sufficiente).
+\end{enumerate}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema completa il test di Fermat: una volta trovato un punto stazionario, la matrice Hessiana ne descrive la curvatura locale e permette di classificarlo. Le condizioni (I) e (III) sono necessarie: in un minimo locale l'Hessiana non può avere autovalori negativi, in un massimo locale non può averne di positivi. Le condizioni (II) e (IV) sono sufficienti: un'Hessiana definita positiva garantisce un minimo locale, una definita negativa un massimo locale. Se l'Hessiana è indefinita, il punto è una sella. Il documento sottolinea che le condizioni vanno applicate a un punto stazionario: senza $\nabla f(\bar{x})=0$, la sola Hessiana non basta. La simmetria dell'Hessiana è garantita dal teorema di Schwarz, e la classificazione si effettua studiando il segno degli autovalori. Il teorema è lo strumento con cui, negli esercizi, si distinguono minimi, massimi e selle.
+
+\begin{teoremablock}{3}{Teorema di Ottimalità per le Funzioni Convesse e Concave}
+\textbf{Data una funzione convessa $f$, se il suo gradiente valutato in un punto $x^*$ si annulla ($\nabla f(x^*) = 0$), allora $x^*$ è indiscutibilmente un Minimo Globale della la funzione.}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Per una funzione convessa, un punto a gradiente nullo è automaticamente un minimo globale: non esistono minimi locali ``falsi'' né punti di sella in cui un algoritmo potrebbe arenarsi. Se si trova un punto a pendenza nulla, si ha la certezza matematica di essere nel fondo assoluto del ``cratere''. Simmetricamente, se la funzione è concava, l'annullamento del gradiente garantisce un massimo globale. Il teorema non garantisce l'esistenza del minimo: una funzione convessa può non averne, come $y=e^x$, che ha asintoti orizzontali ma non raggiunge mai un punto di pendenza nulla. Tuttavia, se il minimo esiste, la convessità garantisce che esso sia globale. Questa proprietà è preziosa perché gli algoritmi standard tendono a fermarsi al primo minimo locale; nei problemi convessi, invece, la stazionarietà è già un certificato globale. È il ponte tra la PNL libera e i teoremi di ottimalità globale per problemi convessi.
+
+\begin{teoremablock}{4}{Teorema della Coercività (Minimo Globale)}
+\textbf{Teorema:} Se una funzione è continua e coerciva, essa ammette per forza almeno un \textbf{Minimo Globale}. \textit{(Essendo circondata da pareti infinite, deve obbligatoriamente toccare un fondo)}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} La coercività significa che, allontanandosi infinitamente dall'origine in qualsiasi direzione, il valore della funzione tende a $+\infty$:
+\[ \lim_{\Vert x \Vert \to +\infty} f(x) = +\infty \]
+Se $f$ è anche continua, il teorema garantisce l'esistenza di almeno un minimo globale. L'immagine usata nel documento è quella di una funzione ``circondata da pareti infinite'': non può sfuggire all'infinito verso il basso, quindi deve toccare un fondo. Formalmente, la coercività assicura che l'insieme dei punti in cui $f$ non supera un certo livello sia limitato e chiuso, dunque compatto; su un compatto una funzione continua ammette minimo. Il teorema è un risultato di esistenza, non un metodo di calcolo: dice che il minimo c'è, ma non come trovarlo. È spesso usato all'inizio degli esercizi per giustificare la ricerca del minimo globale e per escludere i casi patologici. La funzione $e^x$ mostra che la sola convessità non basta: senza coercività, il minimo può non esistere.
+
+\begin{teoremablock}{5}{Teorema dell'Anticoercività (Massimo Globale)}
+\textbf{Teorema:} Se una funzione è continua e anticoerciva, essa ammette per forza almeno un \textbf{Massimo Globale}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} L'anticoercività è la proprietà speculare: allontanandosi infinitamente dall'origine, la funzione sprofonda a $-\infty$:
+\[ \lim_{\Vert x \Vert \to +\infty} f(x) = -\infty \]
+Se $f$ è continua e anticoerciva, esiste almeno un massimo globale. La dimostrazione è analoga a quella della coercività: la funzione è limitata superiormente fuori da una regione compatta, e su quella regione ammette massimo per continuità. Il teorema è usato nei teoremi di convergenza per i metodi di massimizzazione: l'anticoercività garantisce che la successione generata dall'algoritmo non fugga all'infinito e che il massimo esista. Anche in questo caso si tratta di un risultato di esistenza, non di un algoritmo. Insieme al teorema della coercività, completa il quadro delle condizioni che assicurano l'esistenza di un ottimo globale per funzioni continue.
+
+\begin{teoremablock}{6}{Teorema 1 di Convergenza (Minimi/Massimi Locali)}
+Supponiamo di cercare il massimo della funzione $f(x)$ per ogni $x \in \mathbb{R}^n$.
+Supponiamo inoltre che la funzione sia \textbf{Anticoerciva} (questa ipotesi ci dà la garanzia matematica e geometrica che il massimo esista e non tenda a $+\infty$).
+Sotto queste ipotesi, l'algoritmo basato sulla ricerca esatta produrrà una successione iterativa di punti $\{x^{(k)}\}$ che possiede almeno un punto di accumulazione. \textbf{Ogni punto di accumulazione della successione risulterà essere un massimo locale} $\bar{x}$.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema fornisce la prima garanzia di convergenza per gli algoritmi di salita con ricerca esatta del passo. L'anticoercività assicura che la successione non fugga all'infinito e che quindi abbia almeno un punto di accumulazione. La ricerca esatta del passo garantisce che la funzione aumenti a ogni iterazione e che, se l'algoritmo converge, il limite sia un massimo locale. L'interpretazione intuitiva del documento è che l'algoritmo sta funzionando se la distanza tra $x^{(k)}$ e $x^{(k+1)}$ si accorcia sempre di più: stiamo ``rallentando'' perché ci avviciniamo al picco. Il teorema non garantisce che il massimo sia globale: possono esistere più massimi locali e l'algoritmo potrebbe fermarsi su uno di essi. Per ottenere la globalità serve un'ipotesi aggiuntiva di concavità, che è l'oggetto del teorema successivo.
+
+\begin{teoremablock}{7}{Teorema 2 di Convergenza (Convergenza Assoluta con Concavità)}
+Aggiungiamo un'ipotesi a quelle di prima: e se la funzione, oltre a tutto ciò che abbiamo supposto prima, fosse anche globalmente \textbf{concava}?
+In questo caso il teorema si rafforza enormemente: la successione ammette un limite unico, e l'algoritmo convergerà matematicamente e inesorabilmente a un \textbf{massimo globale}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Se la funzione è concava, ogni massimo locale è anche globale; quindi il Teorema 1, che garantisce la convergenza a un massimo locale, si rafforza: il limite è un massimo globale. La concavità elimina la possibilità di restare intrappolati su un picco secondario e impedisce oscillazioni tra massimi locali diversi; per questo la successione ammette un limite unico. Il teorema è la giustificazione teorica dell'uso dei metodi di salita su funzioni concave: la convergenza, se avviene, è verso l'ottimo globale. Le ipotesi restano quelle del Teorema 1 (anticoercività e ricerca esatta del passo), a cui si aggiunge la concavità globale. Nel corso, questo risultato viene richiamato anche per il metodo del gradiente proiettato e per gli algoritmi di Frank-Wolfe e del gradiente, dove la concavità della funzione obiettivo trasforma la stazionarietà in ottimalità globale.
+\begin{teoremablock}{8}{Teorema LKKT (Condizioni Necessarie di Ottimalità Vincolata)}
+\textbf{Enunciato del Teorema LKKT:}\\
+Sia $\bar{x} \in D$ un minimo o un massimo locale per la funzione obiettivo $f(x)$.
+Supponiamo che in $\bar{x}$ i vincoli siano qualificati (lezione precedente).
+Allora esistono un vettore di moltiplicatori \textbf{$\bar{\lambda} \in \mathbb{R}^m$} (associato alle disuguaglianze) e un vettore di moltiplicatori \textbf{$\bar{\mu} \in \mathbb{R}^p$} (associato alle uguaglianze).
+
+Poiché il punto $\bar{x}$ ricercato può assumere la natura sia di minimo che di massimo, il vettore dei moltiplicatori $\bar{\lambda}$ è strettamente legato al tipo di ottimizzazione che stiamo conducendo. Questa restrizione viene definita formalmente suddividendo $\bar{\lambda}$ nel seguente sistema di disequazioni:
+\[
+\begin{cases}
+	\bar{\lambda}_i \ge 0 \quad \forall i=1,\dots,m & \text{condizione per un possibile \textbf{minimo locale} (o una sella)} \\[6pt]
+	\bar{\lambda}_i \le 0 \quad \forall i=1,\dots,m & \text{condizione per un possibile \textbf{massimo locale}}
+\end{cases}
+\]
+Questo sistema ci indica semplicemente che, a seconda di cosa stiamo cercando (minimo o massimo), i moltiplicatori associati alle disuguaglianze dovranno obbligatoriamente rispettare un determinato segno concorde.
+
+Sotto queste premesse, il punto $(\bar{x}, \bar{\lambda}, \bar{\mu})$ soddisfa il seguente macro-sistema:
+\[
+\begin{cases}
+	\nabla f(\bar{x}) + \displaystyle\sum_{i=1}^{m} \bar{\lambda}_i \nabla g_i(\bar{x}) + \displaystyle\sum_{j=1}^{p} \bar{\mu}_j \nabla h_j(\bar{x}) = \mathbf{0} & \text{(1) Stazionarietà Lagrangiana (} n \text{ equazioni)} \\[10pt]
+	\bar{\lambda}_i g_i(\bar{x}) = 0 \quad \forall i=1,\dots,m & \text{(2) Scarto Complementare (} m \text{ equazioni)} \\[5pt]
+	h_j(\bar{x}) = 0 \quad \forall j=1,\dots,p & \text{(3) Ammissibilità Primale = (} p \text{ equazioni)}
+\end{cases}
+\]
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema LKKT è presentato nel documento come il teorema più importante della Programmazione Non Lineare: generalizza il metodo dei moltiplicatori di Lagrange estendendolo anche ai vincoli di disuguaglianza e fornisce le condizioni necessarie di ottimalità per un punto del dominio ammissibile $D$. Le ipotesi richiedono che $\bar{x}$ sia un minimo o un massimo locale e che i vincoli siano qualificati nel punto; sotto tali condizioni esistono i moltiplicatori $\bar{\lambda}$ per le disuguaglianze e $\bar{\mu}$ per le uguaglianze. Il segno di $\bar{\lambda}$ dipende dal tipo di ottimizzazione: $\bar{\lambda} \ge 0$ per un possibile minimo locale (o una sella), $\bar{\lambda} \le 0$ per un possibile massimo locale. Il sistema contiene esattamente $n+m+p$ equazioni: la stazionarietà lagrangiana ($n$ equazioni), lo scarto complementare ($m$ equazioni) e l'ammissibilità primale ($p$ equazioni). Lo scarto complementare è il cuore logico del metodo: se un vincolo è attivo ($g_i(\bar{x})=0$), il moltiplicatore può essere positivo; se il vincolo non è attivo ($g_i(\bar{x})<0$), il moltiplicatore deve obbligatoriamente annullarsi. Ne segue la ``regola d'oro'' per cui i moltiplicatori positivi si generano solo ed esclusivamente sul bordo del dominio: se la soluzione ottimale è interna, tutti i $\bar{\lambda}$ valgono zero e l'intero sistema si riduce al Teorema di Fermat ($\nabla f(\bar{x})=\mathbf{0}$). I punti ottenuti sono candidati, e la loro classificazione dipende dai segni dei moltiplicatori: segni discordi certificano una sella; segni concordi ma in violazione della convenzione richiesta (per esempio entrambi negativi quando si cerca un minimo) escludono il minimo e possono indicare un massimo; tutti nulli non forniscono informazioni utili e richiedono lo studio dell'Hessiana. Se il dominio è chiuso e limitato, il Teorema di Weierstrass garantisce l'esistenza degli ottimi globali e basta valutare $f$ su tutti i candidati LKKT; se il dominio non è limitato, LKKT da solo non dà certezze e occorre ricorrere allo studio della coercività o della convessità globale.
+
+\begin{teoremablock}{9}{Teorema 1 di Ottimalità Globale (Minimo Globale)}
+\textbf{Teorema 1 (Per il Minimo Globale):}\\
+Sia $(P)$ un problema convesso definito come:
+\[
+\begin{cases}
+	\min \quad f(x) \\
+	g_i(x) \le 0 \quad \forall i=1,\dots,m \\
+	h_j(x) = 0 \quad \forall j=1,\dots,p
+\end{cases}
+\]
+Affinché l'intero problema sia convesso, ricordiamo la regola: $f(x)$ deve essere convessa ($H_f(x) \ge 0$), i vincoli di disuguaglianza $g_i(x)$ devono essere convessi e i vincoli di uguaglianza $h_j(x)$ devono essere strettamente lineari.
+\textit{Se $\bar{x}$ risolve il sistema LKKT con i moltiplicatori delle disuguaglianze $\bar{\lambda} \ge 0$, allora $\bar{x}$ è matematicamente un \textbf{Minimo Globale}.}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema unisce la potenza della convessità al sistema LKKT. Perché il problema sia convesso, la funzione obiettivo $f$ deve essere convessa ($H_f(x)\ge 0$), i vincoli di disuguaglianza $g_i$ devono essere convessi e i vincoli di uguaglianza $h_j$ devono essere strettamente lineari. Sotto queste ipotesi, se $\bar{x}$ risolve il sistema LKKT con moltiplicatori $\bar{\lambda}\ge 0$, allora $\bar{x}$ è un minimo globale. In altri termini, la convessità trasforma le condizioni necessarie di LKKT in condizioni sufficienti di ottimalità globale: non esistono minimi locali ``falsi'' in un problema convesso, quindi un candidato LKKT che rispetta la convenzione dei segni è già l'ottimo assoluto. Il teorema è usato negli esercizi per certificare direttamente la globalità dei candidati una volta verificata la convessità di $f$ e dei vincoli, senza dover confrontare il valore della funzione con altri punti. Il segno $\bar{\lambda}\ge 0$ è la convenzione per il minimo; il teorema speculare per il massimo è il Teorema 1 Bis.
+
+\begin{teoremablock}{10}{Teorema 1 Bis di Ottimalità Globale (Massimo Globale)}
+\textbf{Teorema 1 Bis (Per il Massimo Globale):}\\
+Cosa succede se la funzione è concava e cerchiamo il massimo? Il teorema si adatta di conseguenza:
+\[
+\begin{cases}
+	\max \quad f(x) \\
+	g_i(x) \le 0 \\
+	h_j(x) = 0
+\end{cases}
+\]
+\textit{Se $\bar{x}$ risolve il sistema LKKT con i moltiplicatori delle disuguaglianze $\bar{\lambda} \le 0$, allora $\bar{x}$ è matematicamente un \textbf{Massimo Globale}.}
+La differenza cruciale risiede nel segno dei moltiplicatori $\bar{\lambda}$: positivi (o nulli) confermano il minimo, negativi (o nulli) confermano il massimo.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} È la versione speculare del teorema precedente per i problemi di massimo con funzione obiettivo concava. Il segno dei moltiplicatori si ribalta: per un massimo locale, e quindi per un candidato massimo globale, si richiede $\bar{\lambda}\le 0$. Il documento sottolinea che la differenza cruciale tra i due teoremi risiede proprio nel segno dei moltiplicatori: positivi o nulli confermano il minimo, negativi o nulli confermano il massimo. Nel successivo esercizio il teorema viene applicato esplicitamente: essendo un problema di massimo, il Teorema 1 Bis impone di cercare moltiplicatori negativi o nulli; la tabella conclusiva dell'esercizio riporta che, per il problema concavo, i moltiplicatori $\lambda^*\le 0$ confermano per teorema il massimo globale. Il teorema è quindi il criterio operativo per certificare la globalità dei massimi nei problemi concavi, senza dover esplorare tutto il dominio.
+
+\begin{teoremablock}{11}{Teorema dei Vertici per Funzioni Concave su Poliedro}
+\textbf{Teorema dei Vertici (Funzione Concava su Poliedro):}\\
+Se stiamo cercando il \textbf{minimo} di una funzione \textbf{concava} e il dominio $D$ è un \textbf{poliedro limitato}, vale un teorema analogo a quelli della Programmazione Lineare: \textit{la soluzione ottima, se esiste, è su un vertice}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema è l'analogo, nella Programmazione Non Lineare, del Teorema Fondamentale dei Vertici della Programmazione Lineare. Se la funzione è concava, la sua forma è quella di una ``U'' rovesciata: il punto più alto (il massimo) si trova sulla cima, ma i punti più bassi (i minimi) scivolano inevitabilmente verso i bordi estremi del dominio. Se il dominio è un poliedro limitato, il minimo andrà a cadere su un vertice. Il teorema riduce quindi la ricerca del minimo globale a un insieme finito di candidati, esattamente come accade in PL, e giustifica l'uso dell'enumerazione dei vertici anche in presenza di una funzione obiettivo non lineare ma concava. È importante non confonderlo con i teoremi di ottimalità globale basati su LKKT: qui non si parla di moltiplicatori, ma della posizione geometrica dell'ottimo su un poliedro. Il teorema si applica alla ricerca del minimo di una funzione concava; per il massimo di una funzione concava il punto può essere interno e viene certificato dal Teorema 1 Bis.
+
+\begin{teoremablock}{12}{Teorema delle Condizioni del Secondo Ordine sul Cono Critico}
+Sia $(x^*, \lambda^*, \mu^*)$ una soluzione LKKT. Valgono le seguenti implicazioni:
+\begin{enumerate}
+	\item \textbf{Condizione Necessaria:} Se $x^*$ è un \textbf{minimo locale}, allora la matrice $H_{xx} \mathcal{L}(x^*, \lambda^*, \mu^*)$ è \textbf{semidefinita positiva} sul cono critico $\mathcal{C}$. Formalmente:
+	\[ d^T \left( H_{xx} \mathcal{L} \right) d \ge 0, \quad \forall d \in \mathcal{C} \]
+	\item \textbf{Condizione Sufficiente:} Se la matrice $H_{xx} \mathcal{L}(x^*, \lambda^*, \mu^*)$ è \textbf{definita positiva} (strettamente maggiore di zero) sul cono critico $\mathcal{C}$ per ogni direzione $d \neq 0$, allora $x^*$ è matematicamente garantito essere un \textbf{minimo locale}.
+\end{enumerate}
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema è l'analogo vincolato del test dell'Hessiana per i problemi liberi. Dopo aver trovato una soluzione LKKT $(x^*, \lambda^*, \mu^*)$, si costruisce il cono critico $\mathcal{C}$ delle direzioni ammissibili che soddisfano le condizioni di tangenza: le direzioni lungo cui i vincoli attivi con moltiplicatore strettamente positivo sono tangenti al bordo, e le direzioni lungo cui i vincoli di uguaglianza sono tangenti alla superficie. La matrice $H_{xx}\mathcal{L}(x^*, \lambda^*, \mu^*)$ va valutata esclusivamente su questo cono, non su tutto $\mathbb{R}^n$. Se $x^*$ è un minimo locale, la forma quadratica è semidefinita positiva su $\mathcal{C}$ (condizione necessaria); se è definita positiva su $\mathcal{C}$ per ogni $d\neq 0$, allora $x^*$ è un minimo locale (condizione sufficiente). Il documento sottolinea nel successivo esercizio che una matrice con autovalori discordi su $\mathbb{R}^2$ può risultare semidefinita positiva sul cono critico: in quel caso il punto non è una sella, perché le direzioni che violano il vincolo non sono ammissibili e non vanno considerate. Questo è il punto centrale del teorema: la classificazione va fatta sulle sole direzioni del cono critico, e la sola analisi dell'Hessiana sull'intero spazio può portare a conclusioni errate.
+
+\begin{teoremablock}{13}{Teorema di Frank-Wolfe}
+Secondo il Teorema di Frank-Wolfe, se la successione $\{x^{(k)}\}$ converge a un punto $x^*$, tale limite $x^*$ è un punto stazionario (soddisfa le condizioni LKKT). Inoltre, se $x^{(k)} = y^{(k)}$ (oppure $\nabla f(x^{(k)}) (y^{(k)} - x^{(k)}) = 0$), l'algoritmo si arresta perché $x^{(k)}$ è stazionario.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema riguarda il metodo di Frank-Wolfe per la massimizzazione di una funzione su un poliedro. A ogni iterazione si linearizza $f$ nel punto corrente $x^{(k)}$ e si massimizza la funzione lineare sul poliedro, ottenendo un vertice $y^{(k)}$; la direzione di spostamento è $d^{(k)}=y^{(k)}-x^{(k)}$, e il passo si sceglie con ricerca esatta lungo il segmento che va da $x^{(k)}$ a $y^{(k)}$, cioè per $t\in[0,1]$. Il teorema garantisce che, se la successione converge a $x^*$, allora $x^*$ è un punto stazionario e soddisfa le condizioni LKKT. Inoltre, se $x^{(k)}=y^{(k)}$ oppure $\nabla f(x^{(k)})(y^{(k)}-x^{(k)})=0$, l'algoritmo si arresta perché $x^{(k)}$ è stazionario: non esiste un vertice che migliori la linearizzazione, quindi non esiste una direzione di salita. Il documento collega questo risultato al fatto che, per una funzione concava, un punto stazionario è un massimo globale, come ribadito nella sintesi finale della lezione.
+
+\begin{teoremablock}{14}{Teorema Generale di Convergenza dei Metodi di Discesa}
+Vale un importante teorema generale di convergenza: \textit{i punti di accumulazione della successione $\{x^{(k)}\}$ generata da un metodo di discesa ben posto sono punti stazionari ($\nabla f(x^*) = \mathbf{0}$); inoltre, se la funzione $f$ è convessa e $x^{(k)} \to x^*$, allora $x^*$ è matematicamente un \textbf{minimo globale}}.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema apre la trattazione dei metodi iterativi della lezione. Un metodo di discesa genera una successione secondo la regola $x^{(k+1)}=x^{(k)}+t_k d^{(k)}$, dove $d^{(k)}$ è la direzione di spostamento e $t_k\ge 0$ è il passo. Perché la funzione diminuisca a ogni iterazione, $d^{(k)}$ deve essere una direzione di discesa, cioè deve formare un angolo ottuso con il gradiente. Se il metodo è ben posto, i punti di accumulazione della successione sono punti stazionari ($\nabla f(x^*)=\mathbf{0}$); inoltre, se $f$ è convessa e la successione converge a $x^*$, allora $x^*$ è un minimo globale. Il teorema fornisce quindi la garanzia di base: la discesa assicura che la funzione diminuisca, la stazionarietà è la condizione necessaria al limite, e la convessità trasforma la stazionarietà in ottimalità globale. È il quadro generale in cui si inseriscono i metodi del gradiente, di Newton e le loro varianti.
+
+\begin{teoremablock}{15}{Teorema di Convergenza del Gradiente a Passo Costante}
+\[
+x^{(k+1)} = x^{(k)} - \gamma \nabla f(x^{(k)})
+\]
+Affinché questo metodo converga, è necessario che il passo $\gamma$ non sia troppo grande. Il \textbf{teorema di convergenza} richiede infatti l'ipotesi:
+\[
+0 < \gamma < \frac{2}{L}
+\]
+dove $L > 0$ è la \textbf{costante di Lipschitz} del gradiente di $f(x)$.
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il metodo del gradiente a passo costante aggiorna il punto sottraendo al punto corrente il gradiente moltiplicato per un passo fisso $\gamma$. Il teorema di convergenza richiede che il passo rispetti la condizione $0<\gamma<2/L$, dove $L$ è la costante di Lipschitz del gradiente. Il documento afferma esplicitamente che, se $\gamma\ge 2/L$, il metodo non funziona e diverge oscillando. Per le funzioni quadratiche, la costante $L$ coincide con il massimo autovalore della matrice Hessiana, cioè $L=\lambda_{\max}(H_f)$; la condizione diventa quindi $\gamma<2/\lambda_{\max}(H_f)$. L'esempio del documento con $f(x_1,x_2)=4x_1^2+x_2^2$ e $H_f=\operatorname{diag}(8,2)$ porta a scegliere $\gamma<2/8$. Il teorema è quindi una condizione che lega il passo alla curvatura massima della funzione: più la funzione è ripida, più il passo deve essere piccolo. Nel seguito della lezione il metodo viene confrontato con il passo esatto e con il metodo di Newton.
+
+\begin{teoremablock}{16}{Teorema di Convergenza Locale di Newton}
+\textbf{Teorema di Convergenza Locale di Newton:}\\
+Sia $f$ una funzione convessa con minimo globale $x^*$. Sotto il seguente sistema di ipotesi:
+\[
+\begin{cases}
+	x^{(0)} \text{ è sufficientemente vicino a } x^* \quad \bigl(\exists \, \varepsilon > 0 : \Vert x^{(0)} - x^* \Vert < \varepsilon\bigr) \\[4pt]
+	H_f(x^*) > 0 \quad \bigl(\text{matrice Hessiana definita positiva, e } H_f(x^{(0)}) > 0\bigr)
+\end{cases}
+\]
+allora la successione $\{x^{(k)}\}$ converge a $x^*$ (che è minimo globale).
+\end{teoremablock}
+
+\noindent\textbf{Spiegazione e applicazione.} Il teorema riguarda il metodo di Newton $x^{(k+1)}=x^{(k)}-[H_f(x^{(k)})]^{-1}\nabla f(x^{(k)})$, in cui il passo è unitario e la direzione è $d^{(k)}=-[H_f(x^{(k)})]^{-1}\nabla f(x^{(k)})$. Se $f$ è convessa con minimo globale $x^*$, se $x^{(0)}$ è sufficientemente vicino a $x^*$ e se l'Hessiana è definita positiva in $x^*$ e in $x^{(0)}$, allora la successione converge a $x^*$. La positività dell'Hessiana garantisce che la direzione di Newton sia una direzione di discesa, mentre la vicinanza iniziale garantisce che l'approssimazione quadratica della funzione sia affidabile. Il teorema è locale: non assicura la convergenza da un punto iniziale arbitrario, e il documento elenca proprio questa come una limitazione del metodo, insieme al costo di calcolare e invertire la matrice Hessiana a ogni iterazione. L'ipotesi di vicinanza è teoricamente insoddisfacente all'atto pratico, perché non conoscendo a priori $x^*$ non possiamo sapere se $x^{(0)}$ sia davvero abbastanza vicino. D'altra parte, il metodo ha una convergenza quadratica ed è molto più veloce dei metodi del gradiente; su una funzione quadratica convessa converge in un solo passo.
+
 \end{document}
